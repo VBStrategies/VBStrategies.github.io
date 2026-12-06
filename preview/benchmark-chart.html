@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Preview — live benchmark chart</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+ .chart-box { border: 1px solid var(--line); border-radius: 10px; padding: 16px 16px 10px; margin: 18px 0 8px; }
+ .chart-title { font-size: 14px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--navy); font-weight: 600; display:flex; align-items:center; gap:10px; }
+ .live { font-size: 12px; letter-spacing: 1px; color: #fff; background: #b04a2f; border-radius: 10px; padding: 1px 8px; }
+ .chart-note { font-size: 15px; font-style: italic; opacity: .75; margin-top: 8px; }
+ h2 { color: var(--navy); }
+</style></head>
+<body><main class="container">
+<h1>Preview: live benchmark chart</h1>
+<p>Variant A — <b>Symbol overview</b> (clean line, period switch). Variant B — <b>Advanced chart</b> (full candles, interactive). Both show the iShares MSCI Europe ex-UK ETF on Euronext Amsterdam in EUR, which tracks the benchmark.</p>
+
+<h2>Variant A</h2>
+<div class="chart-box">
+  <div class="chart-title">Performance vs. benchmark <span class="live">LIVE</span></div>
+  <div class="tradingview-widget-container" style="height:360px">
+    <div class="tradingview-widget-container__widget"></div>
+    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+    {
+      "symbols": [["MSCI Europe ex UK (iShares ETF, EUR)", "EURONEXT:IEUX|12M"]],
+      "chartOnly": false, "width": "100%", "height": "100%", "locale": "en",
+      "colorTheme": "light", "autosize": true, "showVolume": false, "showMA": false,
+      "hideDateRanges": false, "hideMarketStatus": false, "hideSymbolLogo": true,
+      "scalePosition": "right", "scaleMode": "Percentage", "fontFamily": "Cormorant Garamond, serif",
+      "fontSize": "12", "noTimeScale": false, "valuesTracking": "1", "changeMode": "price-and-percent",
+      "chartType": "area", "lineColor": "rgba(10, 46, 112, 1)", "topColor": "rgba(10, 46, 112, 0.18)",
+      "bottomColor": "rgba(10, 46, 112, 0)", "lineWidth": 2, "dateRanges": ["1m|30","3m|60","12m|1D","60m|1W","all|1M"]
+    }
+    </script>
+  </div>
+  <p class="chart-note">Live benchmark: MSCI Europe ex UK, shown through the iShares MSCI Europe ex-UK UCITS ETF (EUR, Euronext Amsterdam). Market data may be delayed. The portfolio line will be added once the portfolio is invested.</p>
+</div>
+
+<h2>Variant B</h2>
+<div class="chart-box">
+  <div class="tradingview-widget-container" style="height:420px">
+    <div class="tradingview-widget-container__widget" style="height:100%"></div>
+    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+    { "autosize": true, "symbol": "EURONEXT:IEUX", "interval": "D", "timezone": "Europe/Zurich", "theme": "light",
+      "style": "3", "locale": "en", "hide_top_toolbar": false, "allow_symbol_change": false, "save_image": false,
+      "range": "12M", "support_host": "https://www.tradingview.com" }
+    </script>
+  </div>
+</div>
+</main></body></html>
