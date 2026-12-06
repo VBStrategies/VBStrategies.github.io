@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Financial Analysis: Ratios, DuPont and ROIC — VB Strategies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+/* == DOLADĚNÍ VELIKOSTÍ == */
+.container { max-width: 920px; }
+.prose p, .prose ul, .prose ol, .prose li, .numbered li { font-size: 19px; }
+.container h3 { font-size: 20px; }
+.quant-note { font-size: 18px; }
+.quant-note svg { height: 18px; width: 18px; vertical-align: middle; }
+table.compare { font-size: 16px; }
+
+/* == ČLÁNKOVÉ STYLY == */
+.prose p { margin-bottom: 14px; text-align: justify; font-size: 19px; }
+.prose p:last-child { margin-bottom: 0; }
+.prose strong { color: var(--navy); font-weight: 700; }
+.prose ul { margin: 0 0 16px 22px; }
+.prose li { margin-bottom: 8px; }
+.prose h3 { margin: 26px 0 10px; }
+.article-lead { font-size: 20px; line-height: 1.55; opacity: 0.9; margin-bottom: 10px; }
+.article-meta { font-style: italic; font-size: 17px; color: var(--navy); opacity: 0.7; margin-bottom: 32px; }
+.eyebrow { font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--navy); opacity: 0.55; font-weight: 600; margin-bottom: 6px; }
+.quant-note { border-left: 3px solid var(--navy); background: rgba(10, 46, 112, 0.04); border-radius: 0 8px 8px 0; padding: 14px 20px; margin: 18px 0; }
+.quant-note .quant-label { display: inline-block; font-weight: 700; color: var(--navy); letter-spacing: 0.5px; font-size: 15px; text-transform: uppercase; margin-bottom: 4px; }
+.sources { font-style: italic; font-size: 16px; opacity: 0.7; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.sources a { color: var(--navy); text-decoration: none; border-bottom: 1px solid var(--line); }
+.sources a:hover { border-bottom-color: var(--navy); }
+.callout { border: 1px solid var(--line); border-radius: 8px; background: rgba(10, 46, 112, 0.04); padding: 18px 22px; margin: 22px 0; font-size: 18px; }
+.callout .callout-title { font-weight: 700; color: var(--navy); font-size: 20px; margin-bottom: 6px; }
+.table-wrap { overflow-x: auto; margin: 20px 0; -webkit-overflow-scrolling: touch; }
+table.compare { border-collapse: collapse; width: 100%; min-width: 640px; }
+table.compare th, table.compare td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+table.compare thead th { color: var(--navy); font-weight: 700; border-bottom: 2px solid var(--line); }
+table.compare tbody tr:hover { background: rgba(10, 46, 112, 0.03); }
+table.compare td:first-child { font-weight: 700; color: var(--navy); }
+.back-link { display: inline-block; margin-bottom: 20px; color: var(--navy); text-decoration: none; font-size: 18px; opacity: 0.8; }
+.back-link:hover { opacity: 1; }
+
+/* == UČEBNÍ PRVKY == */
+.toc { border: 1px solid var(--line); border-radius: 8px; padding: 20px 24px; margin: 24px 0 40px; background: rgba(10,46,112,0.02); }
+.toc-title { font-weight: 700; color: var(--navy); font-size: 17px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+.toc ol { margin: 0 0 0 20px; font-size: 17px; }
+.toc li { margin-bottom: 8px; }
+.toc a { color: var(--navy); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+.inst { margin: 0 0 56px; scroll-margin-top: 90px; padding-top: 12px; }
+.inst-header { border-bottom: 2px solid var(--navy); padding-bottom: 10px; margin-bottom: 18px; }
+.inst-num { font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--navy); opacity: 0.55; font-weight: 600; }
+.inst-title { font-size: 27px; font-weight: 700; color: var(--navy); margin: 2px 0 0; }
+.inst-sub { font-size: 16px; opacity: 0.7; font-style: italic; }
+.layer-label { font-size: 15px; letter-spacing: 1px; text-transform: uppercase; color: var(--navy); font-weight: 700; opacity: 0.7; margin: 24px 0 8px; padding-left: 10px; border-left: 3px solid var(--navy); }
+.watchout { border-left: 3px solid #b04a2f; background: rgba(176,74,47,0.05); border-radius: 0 8px 8px 0; padding: 14px 20px; margin: 18px 0; font-size: 18px; }
+.watchout .wo-label { display: inline-block; font-weight: 700; color: #b04a2f; letter-spacing: 0.5px; font-size: 15px; text-transform: uppercase; margin-bottom: 4px; }
+.glossary dt { font-weight: 700; color: var(--navy); font-size: 18px; margin-top: 14px; }
+.glossary dd { margin: 2px 0 0; font-size: 18px; opacity: 0.9; }
+/* Seniority ladder */
+.ladder { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 18px 0; }
+.rung { padding: 12px 18px; border-bottom: 1px solid var(--line-soft); font-size: 17px; }
+.rung:last-child { border-bottom: none; }
+.rung .r-name { font-weight: 700; color: var(--navy); }
+.rung.r1 { background: rgba(10,46,112,0.10); }
+.rung.r2 { background: rgba(10,46,112,0.075); }
+.rung.r3 { background: rgba(10,46,112,0.05); }
+.rung.r4 { background: rgba(10,46,112,0.03); }
+.rung.r5 { background: rgba(10,46,112,0.015); }
+/* Key facts box */
+.facts { border: 1px solid var(--line); border-radius: 8px; padding: 4px 22px 8px; margin: 18px 0; }
+.facts .f-row { padding: 10px 0; border-bottom: 1px solid var(--line-soft); font-size: 18px; }
+.facts .f-row:last-child { border-bottom: none; }
+.facts .f-name { font-weight: 700; color: var(--navy); }
+.article-meta a, .prose a { color: var(--navy); }
+.source-list { font-size: 15px; line-height: 1.55; padding-left: 32px; margin: 6px 0 0; opacity: 0.85; }
+.source-list li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="../index.html" class="brand-link"><div class="brand">VB Strategies</div></a>
+  <nav class="nav">
+    <a href="../index.html" class="nav-link">Home</a>
+    <a href="../investments.html" class="nav-link">On Investments</a>
+    <a href="../blog.html" class="nav-link active">Blog</a>
+    <a href="../about.html" class="nav-link">About</a>
+  </nav>
+</header>
+
+<main class="container">
+
+  <a href="../blog.html" class="back-link">← Back to Blog</a>
+
+  <div class="section">
+    <p class="eyebrow">Foundations · Deep Reference</p>
+    <h1>Financial Analysis: Ratios, DuPont and ROIC</h1>
+    <p class="section-sub">Turning three financial statements into a judgement: is this a good business, is it getting better, and does growth create value?</p>
+    <p class="article-lead">The previous article showed how the three statements connect. This one asks what they say. A handful of ratios — margins, turnover, leverage, cash conversion and above all return on invested capital — separate a business that compounds value from one that only grows. They are the first numbers I want to see before any valuation.</p>
+    <p class="article-meta">Follows <a href="financial-statements.html">How the Three Financial Statements Connect</a> and leads into the <a href="toolkit/index.html">Valuation &amp; Portfolio Toolkit</a>.</p>
+  </div>
+
+  <div class="toc"><div class="toc-title">Contents</div><ol><li><a href="#objective">Objective</a></li><li><a href="#tools">Tools of financial analysis — and their limits</a></li><li><a href="#profitability">Margins and operating leverage</a></li><li><a href="#efficiency">Activity ratios and the cash conversion cycle</a></li><li><a href="#solvency">Liquidity and solvency</a></li><li><a href="#dupont">Breaking down return on equity</a></li><li><a href="#roic">Return on invested capital</a></li><li><a href="#pershare">Growth per share, not just growth</a></li><li><a href="#industry">When the standard ratios do not fit</a></li><li><a href="#forecast">Using ratios to build a model</a></li><li><a href="#mine">The checklist I take into every analysis</a></li><li><a href="#conclusion">Conclusion</a></li></ol></div>
+
+  <div class="section prose" id="objective">
+    <h3>Objective</h3>
+    <p>When I look for an investment opportunity, the story comes first — what the company does and why it should win. But a story is cheap. The numbers are where a company's claims either hold or fall apart: whether its margins are really expanding, whether growth comes from its own business or from acquisitions, whether it turns profit into cash, and whether every euro it reinvests earns more than it costs.</p>
+    <p>This article is the toolkit for that check. It covers how ratio analysis works and where it fails, the main families of ratios, the DuPont breakdown of return on equity, and the measure I consider most important for a long-term investor: <strong>return on invested capital</strong>, and especially its incremental version.</p>
+    <div class="callout"><div class="callout-title">The question behind every ratio</div><p style="margin:0;">A ratio on its own means little. It becomes useful only in comparison — <strong>with the company's own past</strong> (is it improving?), <strong>with competitors</strong> (is it better?), and <strong>with the story management tells</strong> (do the numbers confirm it?).</p></div>
+  </div>
+
+  <div class="inst prose" id="tools">
+    <div class="inst-header">
+      <div class="inst-num">Part 1 · The method</div>
+      <h2 class="inst-title">Tools of financial analysis — and their limits</h2>
+      <div class="inst-sub">Common-size statements, trends, peers</div>
+    </div>
+    <div class="facts"><div class="f-row"><span class="f-name">Common-size statements</span> — every income-statement line as a % of revenue, every balance-sheet line as a % of total assets, every cash-flow line as a % of revenue. Makes companies of different size comparable and shows where costs and capital sit.</div><div class="f-row"><span class="f-name">Trend analysis</span> — the same ratio over five to ten years. Direction often matters more than level.</div><div class="f-row"><span class="f-name">Peer comparison</span> — the same ratio for direct competitors. A 10% margin is excellent in food retail and poor in software.</div><div class="f-row"><span class="f-name">Ratio relationships</span> — ratios are linked: higher margins with falling turnover, or rising ROE with rising debt, tell a different story than either number alone.</div></div>
+    <div class="watchout"><span class="wo-label"><svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 0 24 24" width="18px" fill="#b04a2f" style="vertical-align:middle"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg> Limits of ratio analysis</span><br>
+    <strong>Accounting choices.</strong> Depreciation methods, capitalised costs or revenue recognition can shift ratios without changing the economics.<br>
+    <strong>One-off items.</strong> Restructuring, impairments or asset sales distort a single year — look at several.<br>
+    <strong>Different business models.</strong> Conglomerates mix businesses with very different ratios.<br>
+    <strong>No single "right" level.</strong> A ratio is a question, not an answer.</div>
+  </div>
+
+  <div class="inst prose" id="profitability">
+    <div class="inst-header">
+      <div class="inst-num">Part 2 · Profitability</div>
+      <h2 class="inst-title">Margins and operating leverage</h2>
+      <div class="inst-sub">How much of each euro of sales the company keeps</div>
+    </div>
+    <div class="table-wrap"><table class="compare"><thead><tr><th>Ratio</th><th>Formula</th><th>What it tells me</th></tr></thead><tbody><tr><td>Gross margin</td><td>Gross profit / Revenue</td><td>Pricing power and production cost — a high, stable gross margin often signals a strong competitive position</td></tr><tr><td>EBIT (operating) margin</td><td>EBIT / Revenue</td><td>Profitability of the core business before financing and tax</td></tr><tr><td>Net margin</td><td>Net income / Revenue</td><td>What is left for shareholders after everything</td></tr><tr><td>FCF margin</td><td>Free cash flow / Revenue</td><td>How much of revenue turns into cash</td></tr></tbody></table></div>
+    <p><strong>Operating leverage</strong> describes how profits react to sales. A company with high fixed costs sees profit rise much faster than revenue when sales grow — and fall much faster when they shrink. The degree of operating leverage is the % change in EBIT divided by the % change in sales.</p>
+    <div class="quant-note"><span class="quant-label"><svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px" fill="#0a2e70"><path d="M202.83-173.67q-23.5 0-39.33-16.09-15.83-16.1-15.83-38.84v-610.57h23.16v610.34q0 12 9.75 22t22.25 10h610.34v23.16H202.83ZM317-323v-264.67h45.67V-323H317Zm172.5 0v-465.5h46.33V-323H489.5Zm171.83 0v-104.33h46.34V-323h-46.34Z"/></svg> Worked example — operating leverage</span><br>Sales 1,000; variable costs 60% of sales; fixed costs 300 → EBIT 100.<br>Sales rise 10% to 1,100 → variable costs 660, fixed costs still 300 → EBIT <strong>140</strong>.<br>A 10% rise in sales lifts EBIT by 40%: operating leverage of <strong>4</strong>. The same mechanism works in reverse in a downturn.</div>
+    <p>For an investor this is where opportunities often hide: a company with high fixed costs that is just starting to grow into its capacity can see margins expand sharply — if the market has not yet priced it in.</p>
+  </div>
+
+  <div class="inst prose" id="efficiency">
+    <div class="inst-header">
+      <div class="inst-num">Part 3 · Efficiency</div>
+      <h2 class="inst-title">Activity ratios and the cash conversion cycle</h2>
+      <div class="inst-sub">How hard the assets work</div>
+    </div>
+    <div class="table-wrap"><table class="compare"><thead><tr><th>Ratio</th><th>Formula</th></tr></thead><tbody><tr><td>Asset turnover</td><td>Revenue / Average total assets</td></tr><tr><td>Days sales outstanding (DSO)</td><td>Receivables / Revenue × 365</td></tr><tr><td>Days inventory outstanding (DIO)</td><td>Inventory / COGS × 365</td></tr><tr><td>Days payables outstanding (DPO)</td><td>Payables / COGS × 365</td></tr><tr><td>Cash conversion cycle (CCC)</td><td>DSO + DIO − DPO</td></tr></tbody></table></div>
+    <div class="quant-note"><span class="quant-label"><svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px" fill="#0a2e70"><path d="M202.83-173.67q-23.5 0-39.33-16.09-15.83-16.1-15.83-38.84v-610.57h23.16v610.34q0 12 9.75 22t22.25 10h610.34v23.16H202.83ZM317-323v-264.67h45.67V-323H317Zm172.5 0v-465.5h46.33V-323H489.5Zm171.83 0v-104.33h46.34V-323h-46.34Z"/></svg> Worked example — cash conversion cycle</span><br>Customers pay after 45 days, goods sit in stock for 60 days, suppliers are paid after 50 days → CCC = 45 + 60 − 50 = <strong>55 days</strong>. For 55 days every euro of sales is financed by the company itself. A shorter cycle frees cash; a lengthening one absorbs it, often before profit shows any problem.</div>
+  </div>
+
+  <div class="inst prose" id="solvency">
+    <div class="inst-header">
+      <div class="inst-num">Part 4 · Balance-sheet strength</div>
+      <h2 class="inst-title">Liquidity and solvency</h2>
+      <div class="inst-sub">Can the company pay its bills and carry its debt?</div>
+    </div>
+    <div class="table-wrap"><table class="compare"><thead><tr><th>Ratio</th><th>Formula</th><th>Reading</th></tr></thead><tbody><tr><td>Current ratio</td><td>Current assets / Current liabilities</td><td>Short-term cushion</td></tr><tr><td>Quick ratio</td><td>(Cash + securities + receivables) / Current liabilities</td><td>Cushion without inventory</td></tr><tr><td>Debt-to-equity</td><td>Total debt / Equity</td><td>Financial leverage</td></tr><tr><td>Net debt / EBITDA</td><td>(Debt − cash) / EBITDA</td><td>Years of operating earnings to repay debt; above ~3× deserves attention</td></tr><tr><td>Interest coverage</td><td>EBIT / Interest expense</td><td>How comfortably interest is covered</td></tr></tbody></table></div>
+    <p>Low debt is one of the filters I want in my screen: a company that does not depend on lenders can survive a bad year and keep investing when competitors cannot.</p>
+  </div>
+
+  <div class="inst prose" id="dupont">
+    <div class="inst-header">
+      <div class="inst-num">Part 5 · DuPont</div>
+      <h2 class="inst-title">Breaking down return on equity</h2>
+      <div class="inst-sub">Where ROE really comes from</div>
+    </div>
+    <p>Return on equity (ROE = net income / equity) is popular, but on its own it hides <em>how</em> the return is earned. The DuPont analysis splits it into three drivers:</p>
+    <div class="callout"><p style="margin:0;"><strong>ROE = Net margin × Asset turnover × Financial leverage</strong><br>= (Net income / Sales) × (Sales / Assets) × (Assets / Equity)</p></div>
+    <div class="quant-note"><span class="quant-label"><svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px" fill="#0a2e70"><path d="M202.83-173.67q-23.5 0-39.33-16.09-15.83-16.1-15.83-38.84v-610.57h23.16v610.34q0 12 9.75 22t22.25 10h610.34v23.16H202.83ZM317-323v-264.67h45.67V-323H317Zm172.5 0v-465.5h46.33V-323H489.5Zm171.83 0v-104.33h46.34V-323h-46.34Z"/></svg> Worked example — same ROE, different quality</span><br>Company A: margin 10%, turnover 1.0, leverage 1.5 → ROE <strong>15%</strong>.<br>Company B: margin 5%, turnover 1.0, leverage 3.0 → ROE <strong>15%</strong>.<br>The same headline number. A earns it through profitability; B through debt. B's ROE collapses if margins slip or rates rise.</div>
+    <p>The extended five-step version splits the margin further into <strong>tax burden</strong> (net income / EBT), <strong>interest burden</strong> (EBT / EBIT) and <strong>operating margin</strong> (EBIT / sales). It shows whether a rising ROE comes from the business, from lower taxes, or from cheaper financing.</p>
+  </div>
+
+  <div class="inst prose" id="roic">
+    <div class="inst-header">
+      <div class="inst-num">Part 6 · The key measure</div>
+      <h2 class="inst-title">Return on invested capital</h2>
+      <div class="inst-sub">The number that decides whether growth creates value</div>
+    </div>
+    <p>ROE depends on how much debt a company uses. <strong>Return on invested capital (ROIC)</strong> removes that effect: it measures the return on all the capital in the business, regardless of how it is financed.</p>
+    <div class="callout"><p style="margin:0;"><strong>ROIC = NOPAT / Invested capital</strong><br>NOPAT = EBIT × (1 − tax rate) · Invested capital = equity + net debt (or operating assets minus operating liabilities)</p></div>
+    <p>The rule that follows is the core of value creation: <strong>a company creates value only when ROIC exceeds its cost of capital (WACC)</strong>. Growth with ROIC above WACC adds value; growth with ROIC below WACC destroys it — the faster the company grows, the faster it destroys value.</p>
+    <div class="quant-note"><span class="quant-label"><svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px" fill="#0a2e70"><path d="M202.83-173.67q-23.5 0-39.33-16.09-15.83-16.1-15.83-38.84v-610.57h23.16v610.34q0 12 9.75 22t22.25 10h610.34v23.16H202.83ZM317-323v-264.67h45.67V-323H317Zm172.5 0v-465.5h46.33V-323H489.5Zm171.83 0v-104.33h46.34V-323h-46.34Z"/></svg> Worked example — ROIC, incremental ROIC and growth</span><br>EBIT 200, tax 20% → NOPAT 160. Invested capital 1,000 → ROIC <strong>16%</strong>. With a WACC of 8%, every euro invested earns twice its cost.<br><strong>Incremental ROIC:</strong> next year NOPAT rises to 190 (+30) while invested capital rises to 1,150 (+150) → 30 / 150 = <strong>20%</strong>. New money earns even more than the old — the business is getting better.<br><strong>Growth link:</strong> if the company reinvests half of NOPAT at 16%, NOPAT grows by about 0.5 × 16% = <strong>8% a year</strong> without any new external funding.</div>
+    <p><strong>Incremental ROIC</strong> — the return on the most recent capital — matters more than the average. A company with a high historical ROIC but falling returns on new investment is running out of good opportunities. One with a rising incremental ROIC may be at the start of a long run of compounding. This is one of the clearest signals of an investment opportunity that the numbers can give.</p>
+  </div>
+
+  <div class="inst prose" id="pershare">
+    <div class="inst-header">
+      <div class="inst-num">Part 7 · Per-share discipline</div>
+      <h2 class="inst-title">Growth per share, not just growth</h2>
+      <div class="inst-sub">Dilution, buybacks and acquisitions</div>
+    </div>
+    <p>What matters to a shareholder is value <strong>per share</strong>. A company can grow revenue and profit while each shareholder gets poorer, if it keeps issuing shares.</p>
+    <div class="quant-note"><span class="quant-label"><svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px" fill="#0a2e70"><path d="M202.83-173.67q-23.5 0-39.33-16.09-15.83-16.1-15.83-38.84v-610.57h23.16v610.34q0 12 9.75 22t22.25 10h610.34v23.16H202.83ZM317-323v-264.67h45.67V-323H317Zm172.5 0v-465.5h46.33V-323H489.5Zm171.83 0v-104.33h46.34V-323h-46.34Z"/></svg> Worked example — dilution</span><br>Net income +10%, share count +6% (new shares for acquisitions and employee options) → earnings per share rise only 1.10 / 1.06 − 1 = <strong>3.8%</strong>.</div>
+    <div class="facts"><div class="f-row"><span class="f-name">Share count over five years</span> — rising means dilution; falling means buybacks. I want companies that do not dilute.</div><div class="f-row"><span class="f-name">Organic vs. acquired growth</span> — revenue growth from acquisitions says little about the core business. Annual reports usually split organic growth (same perimeter, constant currency) from acquisitions and FX — always read that split.</div><div class="f-row"><span class="f-name">Stock-based compensation</span> — a real cost even when it is not paid in cash.</div></div>
+  </div>
+
+  <div class="inst prose" id="industry">
+    <div class="inst-header">
+      <div class="inst-num">Part 8 · Sector-specific measures</div>
+      <h2 class="inst-title">When the standard ratios do not fit</h2>
+      <div class="inst-sub">Every industry has its own vital signs</div>
+    </div>
+    <div class="table-wrap"><table class="compare"><thead><tr><th>Sector</th><th>Typical measures</th></tr></thead><tbody><tr><td>Banks</td><td>Net interest margin, cost-to-income ratio, CET1 capital ratio, non-performing loans</td></tr><tr><td>Insurers</td><td>Combined ratio (claims + costs / premiums), solvency ratio</td></tr><tr><td>Defence and industrials</td><td>Order backlog, book-to-bill ratio (new orders / revenue)</td></tr><tr><td>Pharma and life sciences</td><td>R&amp;D as % of sales, pipeline by phase, patent expiries</td></tr><tr><td>Software</td><td>Recurring revenue, net revenue retention, customer acquisition cost</td></tr><tr><td>Retail</td><td>Like-for-like (same-store) sales, sales per square metre</td></tr></tbody></table></div>
+    <p>For my portfolio pillars this matters directly: a defence company is judged first on its backlog and book-to-bill, a pharma company on its pipeline — the generic ratios come second.</p>
+  </div>
+
+  <div class="inst prose" id="forecast">
+    <div class="inst-header">
+      <div class="inst-num">Part 9 · From ratios to forecasts</div>
+      <h2 class="inst-title">Using ratios to build a model</h2>
+      <div class="inst-sub">Sales first, everything else follows</div>
+    </div>
+    <p>Ratios are also the engine of a forecast. A simple model starts with <strong>sales growth</strong>, then expresses costs as % of sales (margins), working capital in days (DSO, DIO, DPO), and capital expenditure as % of sales or in relation to depreciation. Each assumption can then be checked against the company's history and its peers. That is the bridge to valuation: a DCF is only as good as the ratios that feed it — and those are the assumptions I want to decide myself.</p>
+  </div>
+
+  <div class="inst prose" id="mine">
+    <div class="inst-header">
+      <div class="inst-num">Part 10 · My portfolio</div>
+      <h2 class="inst-title">The checklist I take into every analysis</h2>
+      <div class="inst-sub">What the numbers must show before the story counts</div>
+    </div>
+    <div class="watchout"><span class="wo-label"><svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 0 24 24" width="18px" fill="#b04a2f" style="vertical-align:middle"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg> My first screen on any company</span><br>
+    <strong>ROIC above WACC — consistently.</strong> At least several years, not one good year.<br>
+    <strong>Stable or rising incremental ROIC.</strong> New capital earns at least as much as old.<br>
+    <strong>Organic growth.</strong> Growth from the business itself, not bought.<br>
+    <strong>Margins stable or expanding.</strong> And an explanation of why (pricing power, operating leverage).<br>
+    <strong>FCF close to net income.</strong> Profits that turn into cash.<br>
+    <strong>Low debt.</strong> Net debt / EBITDA comfortably below ~2–3×.<br>
+    <strong>No dilution.</strong> Flat or falling share count.</div>
+    <p>None of these makes a company an investment by itself — price still decides. But a company that fails most of them would need a very good reason to enter VB Europe Strategic, and that reason would have to be written into its thesis.</p>
+  </div>
+
+  <div class="section prose" id="conclusion">
+    <p class="eyebrow">Conclusion</p>
+    <h3>Bringing it together</h3>
+    <p>Ratios turn the three statements into answers. Profitability shows how much of each sale the company keeps, efficiency how hard its assets work, solvency how safely it is financed. DuPont shows where return on equity comes from, and ROIC — above all incremental ROIC — shows whether growth creates value or destroys it. Combined with growth per share and organic growth, they form the first screen any company has to pass before its story and its valuation are worth my time.</p>
+    <p class="sources">Sources:</p>
+    <ol class="source-list"><li>T. Koller, M. Goedhart &amp; D. Wessels, <em>Valuation: Measuring and Managing the Value of Companies</em> (McKinsey &amp; Company, 7th ed., 2020)</li><li>A. Damodaran, "Return on Capital (ROC), Return on Invested Capital (ROIC) and Return on Equity (ROE): Measurement and Implications", NYU Stern working paper (2007)</li><li>M. J. Mauboussin &amp; D. Callahan, "Calculating Return on Invested Capital", Credit Suisse (2014)</li><li>S. H. Penman, <em>Financial Statement Analysis and Security Valuation</em> (McGraw-Hill)</li><li>Z. Bodie, A. Kane &amp; A. Marcus, <em>Investments</em> (McGraw-Hill), chapter on financial statement analysis</li></ol>
+  </div>
+
+</main>
+
+
+<footer class="site-footer">
+  <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#0a2e70"><path d="M408.5-340h143q8.99 0 14.74-5.99 5.76-5.99 5.76-14.84v-44.67h-17.5v48h-149v-245h149v48H572v-44.88q0-8.52-5.76-14.57-5.75-6.05-14.74-6.05h-143q-8.99 0-14.74 6.04Q388-607.93 388-599v238q0 8.92 5.76 14.96 5.75 6.04 14.74 6.04Zm72.01 187q-67.42 0-127.14-25.52-59.72-25.53-104.62-70.35-44.9-44.83-70.32-104.29Q153-412.62 153-480.22q0-67.69 25.52-126.91 25.53-59.22 70.35-104.12 44.83-44.9 104.29-70.32Q412.62-807 480.22-807q67.69 0 126.91 25.52 59.22 25.53 104.12 70.35 44.9 44.83 70.32 104.05Q807-547.85 807-480.51q0 67.42-25.52 127.14-25.53 59.72-70.35 104.62-44.83 44.9-104.05 70.32Q547.85-153 480.51-153Zm-.54-17.5q128.53 0 219.03-90.47 90.5-90.46 90.5-219 0-128.53-90.47-219.03-90.46-90.5-219-90.5-128.53 0-219.03 90.47-90.5 90.46-90.5 219 0 128.53 90.47 219.03 90.46 90.5 219 90.5ZM480-480Z"/></svg> 19.11.2026; Vaduz, Liechtenstein
+</footer>
+
+</body>
+</html>
