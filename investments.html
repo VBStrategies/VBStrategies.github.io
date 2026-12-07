@@ -13,9 +13,8 @@
   <style>
     .lead { text-align: justify; }
     .subnav { margin: 22px 0 22px; }
-    .chart-slot { border: 1px dashed rgba(10,46,112,.35); border-radius: 10px; padding: 46px 22px; text-align: center; margin: 4px 0 20px; }
-    .chart-slot .chart-title { font-size: 14px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--navy); font-weight: 600; margin-bottom: 6px; }
-    .chart-slot p { font-size: 17px; font-style: italic; opacity: .7; }
+    .chart-frame { border: 1px solid rgba(10,46,112,.25); border-radius: 10px; padding: 14px 14px 6px; margin: 10px 0 6px; }
+    .chart-note { font-size: 15px; font-style: italic; opacity: .75; margin-top: 8px; text-align: justify; }
   </style>
 </head>
 <body>
@@ -51,10 +50,30 @@
         <dt>Target</dt><dd>+2% a year over the benchmark, rolling three years</dd>
         <dt>Status</dt><dd>Design · statute v1.1 (draft), December 2026</dd>
       </dl>
-      <div class="chart-slot">
-        <div class="chart-title">Performance vs. benchmark</div>
-        <p>The chart will appear here once the portfolio is invested.</p>
-      </div>
+      <h2 style="margin-top:10px">Performance vs. benchmark</h2>
+      <div class="chart-frame"><div style="height:400px">
+  <div class="tradingview-widget-container">
+    <div class="tradingview-widget-container__widget"></div>
+    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+    {
+      "symbols": [["MSCI Europe ex UK (iShares ETF, EUR)", "EURONEXT:IEUX|12M"]],
+      "chartOnly": false, "width": "100%", "height": "100%", "locale": "en",
+      "colorTheme": "light", "autosize": true, "showVolume": false, "showMA": false,
+      "hideDateRanges": false, "hideMarketStatus": false, "hideSymbolLogo": true,
+      "scalePosition": "right", "scaleMode": "Normal",
+      "fontFamily": "Cormorant Garamond, serif", "fontSize": "12",
+      "fontColor": "rgba(10, 46, 112, 1)", "widgetFontColor": "rgba(10, 46, 112, 1)",
+      "gridLineColor": "rgba(10, 46, 112, 0.06)", "isTransparent": true,
+      "noTimeScale": false, "valuesTracking": "1", "changeMode": "price-and-percent",
+      "chartType": "area", "lineColor": "rgba(38, 128, 124, 1)", "topColor": "rgba(38, 128, 124, 0.16)",
+      "bottomColor": "rgba(38, 128, 124, 0)", "lineWidth": 2,
+      "dateRanges": ["1m|30","3m|60","12m|1D","60m|1W","all|1M"]
+    }
+    </script>
+  </div>
+</div>
+</div>
+      <p class="chart-note">Benchmark: MSCI Europe ex UK, shown through the iShares MSCI Europe ex-UK UCITS ETF (EUR, Euronext Amsterdam). Live market data, which may be delayed. The portfolio line will be added once the portfolio is invested.</p>
     </section>
   </main>
 
