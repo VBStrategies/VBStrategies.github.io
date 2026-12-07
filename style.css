@@ -74,6 +74,7 @@ h3 {
   font-size: 18px;
   color: var(--ink);
   opacity: 0.9;
+  text-align: justify;
   margin-bottom: 24px;
 }
 

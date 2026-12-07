@@ -1,6 +1,6 @@
 /* VB Europe Strategic — shared styles, built on the variables in /style.css */
 .kicker { font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--navy); opacity: .75; margin-bottom: 4px; }
-.lead { font-size: 21px; line-height: 1.55; margin-bottom: 18px; }
+.lead { font-size: 18px; color: var(--ink); opacity: 0.9; text-align: justify; margin-bottom: 18px; }
 .prose p { font-size: 19px; margin-bottom: 14px; text-align: justify; }
 .prose ul, .prose ol { font-size: 19px; margin: 0 0 14px 24px; }
 .prose li { margin-bottom: 6px; }
