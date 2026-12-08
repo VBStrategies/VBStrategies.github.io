@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Materials — Sector Map — VB Strategies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<style>
+/* == DOLADĚNÍ VELIKOSTÍ == */
+.container { max-width: 920px; }
+.prose p, .prose ul, .prose ol, .prose li, .numbered li { font-size: 19px; }
+.container h3 { font-size: 20px; }
+.quant-note { font-size: 18px; }
+.quant-note svg { height: 18px; width: 18px; vertical-align: middle; }
+table.compare { font-size: 16px; }
+
+/* == ČLÁNKOVÉ STYLY == */
+.prose p { margin-bottom: 14px; text-align: justify; font-size: 19px; }
+.prose p:last-child { margin-bottom: 0; }
+.prose strong { color: var(--navy); font-weight: 700; }
+.prose ul { margin: 0 0 16px 22px; }
+.prose li { margin-bottom: 8px; }
+.prose h3 { margin: 26px 0 10px; }
+.article-lead { font-size: 20px; line-height: 1.55; opacity: 0.9; margin-bottom: 10px; }
+.article-meta { font-style: italic; font-size: 17px; color: var(--navy); opacity: 0.7; margin-bottom: 32px; }
+.eyebrow { font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--navy); opacity: 0.55; font-weight: 600; margin-bottom: 6px; }
+.quant-note { border-left: 3px solid var(--navy); background: rgba(10, 46, 112, 0.04); border-radius: 0 8px 8px 0; padding: 14px 20px; margin: 18px 0; }
+.quant-note .quant-label { display: inline-block; font-weight: 700; color: var(--navy); letter-spacing: 0.5px; font-size: 15px; text-transform: uppercase; margin-bottom: 4px; }
+.sources { font-style: italic; font-size: 16px; opacity: 0.7; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.sources a { color: var(--navy); text-decoration: none; border-bottom: 1px solid var(--line); }
+.sources a:hover { border-bottom-color: var(--navy); }
+.callout { border: 1px solid var(--line); border-radius: 8px; background: rgba(10, 46, 112, 0.04); padding: 18px 22px; margin: 22px 0; font-size: 18px; }
+.callout .callout-title { font-weight: 700; color: var(--navy); font-size: 20px; margin-bottom: 6px; }
+.table-wrap { overflow-x: auto; margin: 20px 0; -webkit-overflow-scrolling: touch; }
+table.compare { border-collapse: collapse; width: 100%; min-width: 640px; }
+table.compare th, table.compare td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+table.compare thead th { color: var(--navy); font-weight: 700; border-bottom: 2px solid var(--line); }
+table.compare tbody tr:hover { background: rgba(10, 46, 112, 0.03); }
+table.compare td:first-child { font-weight: 700; color: var(--navy); }
+.back-link { display: inline-block; margin-bottom: 20px; color: var(--navy); text-decoration: none; font-size: 18px; opacity: 0.8; }
+.back-link:hover { opacity: 1; }
+
+/* == UČEBNÍ PRVKY == */
+.toc { border: 1px solid var(--line); border-radius: 8px; padding: 20px 24px; margin: 24px 0 40px; background: rgba(10,46,112,0.02); }
+.toc-title { font-weight: 700; color: var(--navy); font-size: 17px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+.toc ol { margin: 0 0 0 20px; font-size: 17px; }
+.toc li { margin-bottom: 8px; }
+.toc a { color: var(--navy); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+.inst { margin: 0 0 56px; scroll-margin-top: 90px; padding-top: 12px; }
+.inst-header { border-bottom: 2px solid var(--navy); padding-bottom: 10px; margin-bottom: 18px; }
+.inst-num { font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--navy); opacity: 0.55; font-weight: 600; }
+.inst-title { font-size: 27px; font-weight: 700; color: var(--navy); margin: 2px 0 0; }
+.inst-sub { font-size: 16px; opacity: 0.7; font-style: italic; }
+.layer-label { font-size: 15px; letter-spacing: 1px; text-transform: uppercase; color: var(--navy); font-weight: 700; opacity: 0.7; margin: 24px 0 8px; padding-left: 10px; border-left: 3px solid var(--navy); }
+.watchout { border-left: 3px solid #b04a2f; background: rgba(176,74,47,0.05); border-radius: 0 8px 8px 0; padding: 14px 20px; margin: 18px 0; font-size: 18px; }
+.watchout .wo-label { display: inline-block; font-weight: 700; color: #b04a2f; letter-spacing: 0.5px; font-size: 15px; text-transform: uppercase; margin-bottom: 4px; }
+.glossary dt { font-weight: 700; color: var(--navy); font-size: 18px; margin-top: 14px; }
+.glossary dd { margin: 2px 0 0; font-size: 18px; opacity: 0.9; }
+/* Seniority ladder */
+.ladder { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 18px 0; }
+.rung { padding: 12px 18px; border-bottom: 1px solid var(--line-soft); font-size: 17px; }
+.rung:last-child { border-bottom: none; }
+.rung .r-name { font-weight: 700; color: var(--navy); }
+.rung.r1 { background: rgba(10,46,112,0.10); }
+.rung.r2 { background: rgba(10,46,112,0.075); }
+.rung.r3 { background: rgba(10,46,112,0.05); }
+.rung.r4 { background: rgba(10,46,112,0.03); }
+.rung.r5 { background: rgba(10,46,112,0.015); }
+/* Key facts box */
+.facts { border: 1px solid var(--line); border-radius: 8px; padding: 4px 22px 8px; margin: 18px 0; }
+.facts .f-row { padding: 10px 0; border-bottom: 1px solid var(--line-soft); font-size: 18px; }
+.facts .f-row:last-child { border-bottom: none; }
+.facts .f-name { font-weight: 700; color: var(--navy); }
+.article-meta a, .prose a { color: var(--navy); }
+.source-list { font-size: 15px; line-height: 1.55; padding-left: 32px; margin: 6px 0 0; opacity: 0.85; }
+.source-list li { margin-bottom: 4px; }
+</style>
+<style>
+.map-industry { border: 1px solid rgba(10,46,112,.18); border-radius: 10px; padding: 18px 22px 10px; margin: 0 0 22px; }
+.map-industry h2 { font-size: 24px; color: var(--navy); margin: 0 0 4px; }
+.map-industry .gics { font-size: 14px; letter-spacing: 1px; text-transform: uppercase; color: var(--navy); opacity: .6; margin-bottom: 10px; }
+.map-industry .what { font-size: 18px; margin-bottom: 10px; text-align: justify; }
+table.map { border-collapse: collapse; width: 100%; font-size: 16.5px; margin: 6px 0 12px; }
+table.map th { text-align: left; color: var(--navy); border-bottom: 2px solid rgba(10,46,112,.25); padding: 7px 9px; font-weight: 700; }
+table.map td { border-bottom: 1px solid rgba(10,46,112,.1); padding: 7px 9px; vertical-align: top; }
+table.map td:first-child { font-weight: 700; color: var(--navy); width: 26%; }
+.valued { background: rgba(38,128,124,.07); border-left: 3px solid rgb(38,128,124); border-radius: 0 8px 8px 0; padding: 10px 16px; font-size: 17px; margin: 6px 0 12px; }
+.valued b { color: rgb(38,128,124); }
+.pill { display: inline-block; font-size: 13px; letter-spacing: .5px; padding: 1px 9px; border-radius: 10px; margin-left: 8px; vertical-align: middle; }
+.pill.in { background: rgba(10,46,112,.1); color: var(--navy); }
+.pill.out { background: rgba(0,0,0,.06); color: #555; }
+.prose a, table.map a { color: var(--navy); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="../../index.html" class="brand-link"><div class="brand">VB Strategies</div></a>
+  <nav class="nav">
+    <a href="../../index.html" class="nav-link">Home</a>
+    <a href="../../investments.html" class="nav-link">On Investments</a>
+    <a href="../../blog.html" class="nav-link active">Blog</a>
+    <a href="../../about.html" class="nav-link">About</a>
+  </nav>
+</header>
+
+<main class="container">
+
+  <a href="../sectors-of-the-market.html#materials" class="back-link">← Back to The Sectors of the Market</a>
+  <div class="section">
+    <p class="eyebrow">Sector map · GICS 15</p>
+    <h1>Materials</h1>
+    <p class="section-sub">The structure of the sector, example companies, and the numbers each industry is valued on.</p>
+    <p class="article-lead">Materials is one sector in name only. A cement producer, a gold miner and a maker of flavours share a GICS code but almost nothing in how they earn money or how the market prices them. This map breaks the sector into its five industries and fifteen sub-industries, gives examples for each, and lists the metrics an analyst reaches for first.</p>
+  </div>
+  <div class="section prose">
+    <p><strong>In VB Europe Strategic.</strong> Two parts of the sector belong to the universe: <strong>Construction Materials</strong> (industry and infrastructure pillar) and <strong>Fertilizers &amp; Agricultural Chemicals</strong> (food and agriculture pillar). Metals &amp; Mining and the rest of the sector are outside it (statute v1.2). Marked below as <span class="pill in">in universe</span> or <span class="pill out">outside</span>.</p>
+  </div>
+  <div class="map-industry" id="chemicals">
+    <div class="gics">151010 · Chemicals</div>
+    <h2>Chemicals<span class="pill in">fertilisers in universe</span></h2>
+    <p class="what">Turn oil, gas, salt and minerals into the basic and specialised chemicals used by almost every other industry. The five sub-industries behave very differently: commodity producers live with the cycle, specialty producers sell know-how.</p>
+    <table class="map"><tr><th>Sub-industry</th><th>What they do</th><th>Examples</th></tr><tr><td>Commodity Chemicals</td><td>Bulk products sold on price (plastics, base chemicals); margins follow the cycle and energy costs</td><td>Dow (US), LyondellBasell (US/NL)</td></tr><tr><td>Diversified Chemicals</td><td>Large groups spanning many product lines</td><td><a href="https://www.basf.com/global/en/investors">BASF</a> (DE), Solvay (BE)</td></tr><tr><td>Fertilizers &amp; Agricultural Chemicals</td><td>Nitrogen, phosphate and potash fertilisers; crop protection</td><td><a href="https://www.yara.com/investor-relations/">Yara</a> (NO), K+S (DE), Nutrien (CA)</td></tr><tr><td>Industrial Gases</td><td>Oxygen, nitrogen, hydrogen on long contracts; utility-like stability</td><td><a href="https://www.airliquide.com/investors">Air Liquide</a> (FR), Linde (US/IE)</td></tr><tr><td>Specialty Chemicals</td><td>Performance products sold on function, not price: flavours, coatings, additives</td><td>Symrise (DE), Givaudan (CH), Sika (CH)</td></tr></table>
+    <div class="valued"><b>How it's valued.</b> Commodity and diversified chemicals: <b>EV/EBITDA on mid-cycle earnings</b> and P/B near the bottom of the cycle; watch the <b>spread between product prices and feedstock and energy costs</b> — European producers suffer when gas is expensive. Specialty chemicals and industrial gases: <b>P/E and EV/EBITDA</b> with a premium for stable margins, plus <b>ROIC</b>. Fertilisers: EV/EBITDA on mid-cycle crop-nutrient prices, the <b>gas-to-nitrogen spread</b> and position on the global cost curve.</div>
+  </div>
+  <div class="map-industry" id="construction">
+    <div class="gics">151020 · Construction Materials</div>
+    <h2>Construction Materials<span class="pill in">in universe</span></h2>
+    <p class="what">Cement, aggregates (sand, gravel, crushed stone) and ready-mix concrete. Heavy, local products: they cannot be transported far economically, so regional market share and quarry ownership matter.</p>
+    <table class="map"><tr><th>Sub-industry</th><th>What they do</th><th>Examples</th></tr><tr><td>Construction Materials</td><td>Cement, aggregates, concrete, asphalt</td><td><a href="https://www.heidelbergmaterials.com/en/investor-relations">Heidelberg Materials</a> (DE), <a href="https://www.holcim.com/investors">Holcim</a> (CH), CRH (IE)</td></tr></table>
+    <div class="valued"><b>How it's valued.</b> <b>EV/EBITDA</b> and <b>EV per tonne of cement capacity</b>; <b>ROCE</b> through the cycle; volumes and price increases versus energy and carbon costs. In Europe the <b>carbon price (EU ETS)</b> is a key cost line and decarbonisation capex a key risk.</div>
+  </div>
+  <div class="map-industry" id="packaging">
+    <div class="gics">151030 · Containers &amp; Packaging</div>
+    <h2>Containers &amp; Packaging<span class="pill out">outside</span></h2>
+    <p class="what">Cans, bottles, glass jars, cartons and plastic packaging for consumer goods — steady demand, sensitive to energy and raw-material prices.</p>
+    <table class="map"><tr><th>Sub-industry</th><th>What they do</th><th>Examples</th></tr><tr><td>Metal, Glass &amp; Plastic Containers</td><td>Cans, glass bottles, plastic containers</td><td>Verallia (FR), Vidrala (ES)</td></tr><tr><td>Paper &amp; Plastic Packaging Products &amp; Materials</td><td>Corrugated boxes, cartons, flexible packaging</td><td>Smurfit Westrock (IE), Huhtamaki (FI)</td></tr></table>
+    <div class="valued"><b>How it's valued.</b> <b>EV/EBITDA</b> and <b>free-cash-flow yield</b>; pass-through of raw-material costs to customers; capacity utilisation.</div>
+  </div>
+  <div class="map-industry" id="metals">
+    <div class="gics">151040 · Metals &amp; Mining</div>
+    <h2>Metals &amp; Mining<span class="pill out">outside</span></h2>
+    <p class="what">Producers of aluminium, copper, steel, gold, silver and other metals. Earnings are driven by commodity prices the company cannot control, so the cost position and the quality of reserves decide who survives a downturn.</p>
+    <table class="map"><tr><th>Sub-industry</th><th>What they do</th><th>Examples</th></tr><tr><td>Aluminum</td><td>Smelting and rolling; very energy-intensive</td><td>Norsk Hydro (NO)</td></tr><tr><td>Diversified Metals &amp; Mining</td><td>Several commodities and regions</td><td>Glencore (CH), Boliden (SE), BHP, Rio Tinto</td></tr><tr><td>Copper</td><td>Copper mining; key for electrification</td><td>KGHM (PL), Freeport-McMoRan (US)</td></tr><tr><td>Gold</td><td>Gold mining, from majors to juniors</td><td>Newmont (US), Barrick (CA), Agnico Eagle (CA)</td></tr><tr><td>Precious Metals &amp; Minerals</td><td>Platinum group metals, diamonds, other minerals</td><td>Valterra Platinum (ZA, formerly Anglo American Platinum)</td></tr><tr><td>Silver</td><td>Silver mining</td><td>Pan American Silver (CA)</td></tr><tr><td>Steel</td><td>Steel making and processing</td><td>ArcelorMittal (LU), Salzgitter (DE), SSAB (SE)</td></tr></table>
+    <div class="valued"><b>How it's valued.</b> Miners: <b>P/NAV</b> — price relative to the net present value of the mines at a long-term commodity price deck; <b>EV/EBITDA</b> at spot and at consensus prices; position on the <b>cost curve</b> and <b>reserve life</b>. Gold miners specifically: <b>AISC</b> (all-in sustaining cost per ounce) versus the gold price, <b>EV per ounce</b> of reserves and resources, production growth and jurisdiction risk. Steel: EV/EBITDA through the cycle, P/B, EV per tonne of capacity.</div>
+  </div>
+  <div class="map-industry" id="paper">
+    <div class="gics">151050 · Paper &amp; Forest Products</div>
+    <h2>Paper &amp; Forest Products<span class="pill out">outside</span></h2>
+    <p class="what">Timber, pulp and paper. Nordic groups own large forests, so part of their value is land and biological assets rather than mills.</p>
+    <table class="map"><tr><th>Sub-industry</th><th>What they do</th><th>Examples</th></tr><tr><td>Forest Products</td><td>Timber, sawn wood, wood-based materials</td><td>Holmen (SE)</td></tr><tr><td>Paper Products</td><td>Pulp, paper, board</td><td><a href="https://www.upm.com/investors/">UPM</a> (FI), Stora Enso (FI)</td></tr></table>
+    <div class="valued"><b>How it's valued.</b> <b>EV/EBITDA</b> through the pulp cycle, <b>P/B</b>, and a <b>sum of the parts</b> separating forest land (valued as an asset) from industrial operations.</div>
+  </div>
+  <div class="section prose">
+    <p style="font-size:16px;opacity:.75;font-style:italic">Classification follows the GICS structure (MSCI and S&amp;P Dow Jones Indices, 2023). Individual companies' classifications can differ by provider and change over time; check the current classification before relying on it. Company names are examples for orientation, not recommendations.</p>
+  </div>
+</main>
+
+
+<footer class="site-footer">
+  <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#0a2e70"><path d="M408.5-340h143q8.99 0 14.74-5.99 5.76-5.99 5.76-14.84v-44.67h-17.5v48h-149v-245h149v48H572v-44.88q0-8.52-5.76-14.57-5.75-6.05-14.74-6.05h-143q-8.99 0-14.74 6.04Q388-607.93 388-599v238q0 8.92 5.76 14.96 5.75 6.04 14.74 6.04Zm72.01 187q-67.42 0-127.14-25.52-59.72-25.53-104.62-70.35-44.9-44.83-70.32-104.29Q153-412.62 153-480.22q0-67.69 25.52-126.91 25.53-59.22 70.35-104.12 44.83-44.9 104.29-70.32Q412.62-807 480.22-807q67.69 0 126.91 25.52 59.22 25.53 104.12 70.35 44.9 44.83 70.32 104.05Q807-547.85 807-480.51q0 67.42-25.52 127.14-25.53 59.72-70.35 104.62-44.83 44.9-104.05 70.32Q547.85-153 480.51-153Zm-.54-17.5q128.53 0 219.03-90.47 90.5-90.46 90.5-219 0-128.53-90.47-219.03-90.46-90.5-219-90.5-128.53 0-219.03 90.47-90.5 90.46-90.5 219 0 128.53 90.47 219.03 90.46 90.5 219 90.5ZM480-480Z"/></svg> 19.11.2026; Vaduz, Liechtenstein
+</footer>
+
+</body>
+</html>
