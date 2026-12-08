@@ -271,3 +271,7 @@ h3 {
   text-decoration: none;
 }
 .home-row a:hover { text-decoration: underline; }
+
+.map-btn { display: inline-block; margin: 4px 0 22px; font-size: 19px; color: var(--navy); border: 1.5px solid var(--navy); border-radius: 999px; padding: 4px 22px; text-decoration: none; transition: background .15s, color .15s; }
+.map-btn:hover { background: var(--navy); color: #fff; }
+.map-btn span { margin-left: 6px; }

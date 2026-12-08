@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Industrials — Sector Map — VB Strategies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<style>
+/* == DOLADĚNÍ VELIKOSTÍ == */
+.container { max-width: 920px; }
+.prose p, .prose ul, .prose ol, .prose li, .numbered li { font-size: 19px; }
+.container h3 { font-size: 20px; }
+.quant-note { font-size: 18px; }
+.quant-note svg { height: 18px; width: 18px; vertical-align: middle; }
+table.compare { font-size: 16px; }
+
+/* == ČLÁNKOVÉ STYLY == */
+.prose p { margin-bottom: 14px; text-align: justify; font-size: 19px; }
+.prose p:last-child { margin-bottom: 0; }
+.prose strong { color: var(--navy); font-weight: 700; }
+.prose ul { margin: 0 0 16px 22px; }
+.prose li { margin-bottom: 8px; }
+.prose h3 { margin: 26px 0 10px; }
+.article-lead { font-size: 20px; line-height: 1.55; opacity: 0.9; margin-bottom: 10px; }
+.article-meta { font-style: italic; font-size: 17px; color: var(--navy); opacity: 0.7; margin-bottom: 32px; }
+.eyebrow { font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--navy); opacity: 0.55; font-weight: 600; margin-bottom: 6px; }
+.quant-note { border-left: 3px solid var(--navy); background: rgba(10, 46, 112, 0.04); border-radius: 0 8px 8px 0; padding: 14px 20px; margin: 18px 0; }
+.quant-note .quant-label { display: inline-block; font-weight: 700; color: var(--navy); letter-spacing: 0.5px; font-size: 15px; text-transform: uppercase; margin-bottom: 4px; }
+.sources { font-style: italic; font-size: 16px; opacity: 0.7; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.sources a { color: var(--navy); text-decoration: none; border-bottom: 1px solid var(--line); }
+.sources a:hover { border-bottom-color: var(--navy); }
+.callout { border: 1px solid var(--line); border-radius: 8px; background: rgba(10, 46, 112, 0.04); padding: 18px 22px; margin: 22px 0; font-size: 18px; }
+.callout .callout-title { font-weight: 700; color: var(--navy); font-size: 20px; margin-bottom: 6px; }
+.table-wrap { overflow-x: auto; margin: 20px 0; -webkit-overflow-scrolling: touch; }
+table.compare { border-collapse: collapse; width: 100%; min-width: 640px; }
+table.compare th, table.compare td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+table.compare thead th { color: var(--navy); font-weight: 700; border-bottom: 2px solid var(--line); }
+table.compare tbody tr:hover { background: rgba(10, 46, 112, 0.03); }
+table.compare td:first-child { font-weight: 700; color: var(--navy); }
+.back-link { display: inline-block; margin-bottom: 20px; color: var(--navy); text-decoration: none; font-size: 18px; opacity: 0.8; }
+.back-link:hover { opacity: 1; }
+
+/* == UČEBNÍ PRVKY == */
+.toc { border: 1px solid var(--line); border-radius: 8px; padding: 20px 24px; margin: 24px 0 40px; background: rgba(10,46,112,0.02); }
+.toc-title { font-weight: 700; color: var(--navy); font-size: 17px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+.toc ol { margin: 0 0 0 20px; font-size: 17px; }
+.toc li { margin-bottom: 8px; }
+.toc a { color: var(--navy); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+.inst { margin: 0 0 56px; scroll-margin-top: 90px; padding-top: 12px; }
+.inst-header { border-bottom: 2px solid var(--navy); padding-bottom: 10px; margin-bottom: 18px; }
+.inst-num { font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--navy); opacity: 0.55; font-weight: 600; }
+.inst-title { font-size: 27px; font-weight: 700; color: var(--navy); margin: 2px 0 0; }
+.inst-sub { font-size: 16px; opacity: 0.7; font-style: italic; }
+.layer-label { font-size: 15px; letter-spacing: 1px; text-transform: uppercase; color: var(--navy); font-weight: 700; opacity: 0.7; margin: 24px 0 8px; padding-left: 10px; border-left: 3px solid var(--navy); }
+.watchout { border-left: 3px solid #b04a2f; background: rgba(176,74,47,0.05); border-radius: 0 8px 8px 0; padding: 14px 20px; margin: 18px 0; font-size: 18px; }
+.watchout .wo-label { display: inline-block; font-weight: 700; color: #b04a2f; letter-spacing: 0.5px; font-size: 15px; text-transform: uppercase; margin-bottom: 4px; }
+.glossary dt { font-weight: 700; color: var(--navy); font-size: 18px; margin-top: 14px; }
+.glossary dd { margin: 2px 0 0; font-size: 18px; opacity: 0.9; }
+/* Seniority ladder */
+.ladder { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 18px 0; }
+.rung { padding: 12px 18px; border-bottom: 1px solid var(--line-soft); font-size: 17px; }
+.rung:last-child { border-bottom: none; }
+.rung .r-name { font-weight: 700; color: var(--navy); }
+.rung.r1 { background: rgba(10,46,112,0.10); }
+.rung.r2 { background: rgba(10,46,112,0.075); }
+.rung.r3 { background: rgba(10,46,112,0.05); }
+.rung.r4 { background: rgba(10,46,112,0.03); }
+.rung.r5 { background: rgba(10,46,112,0.015); }
+/* Key facts box */
+.facts { border: 1px solid var(--line); border-radius: 8px; padding: 4px 22px 8px; margin: 18px 0; }
+.facts .f-row { padding: 10px 0; border-bottom: 1px solid var(--line-soft); font-size: 18px; }
+.facts .f-row:last-child { border-bottom: none; }
+.facts .f-name { font-weight: 700; color: var(--navy); }
+.article-meta a, .prose a { color: var(--navy); }
+.source-list { font-size: 15px; line-height: 1.55; padding-left: 32px; margin: 6px 0 0; opacity: 0.85; }
+.source-list li { margin-bottom: 4px; }
+</style>
+<style>
+.map-board { position: relative; width: min(1120px, calc(100vw - 40px)); left: 50%; transform: translateX(-50%); margin: 10px 0 18px; }
+.map-clip { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #fafbfd;
+  touch-action: pan-y; cursor: grab; transition: height .3s ease; }
+.map-clip.drag { cursor: grabbing; }
+.map-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.map-stage.anim { transition: transform .25s ease; }
+.map-canvas { position: relative; }
+.map-canvas svg { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.map-canvas path { fill: none; stroke: rgba(10,46,112,.45); stroke-width: 1.4; }
+.mnode { position: absolute; transform: translateY(-50%); white-space: nowrap; cursor: pointer; user-select: none;
+  font-size: 18px; line-height: 1.2; color: var(--navy); background: #fff; border: 1px solid rgba(10,46,112,.35);
+  border-radius: 999px; padding: 6px 14px; transition: top .3s ease, opacity .25s ease, box-shadow .15s; }
+.mnode:hover { box-shadow: 0 2px 10px rgba(10,46,112,.15); }
+.mnode.d0 { font-size: 26px; font-weight: 700; border: 2px solid var(--navy); padding: 8px 20px; }
+.mnode.d1 { font-weight: 700; }
+.mnode.active { background: var(--navy); color: #fff; }
+.mnode.out { color: #666; border-color: rgba(0,0,0,.2); border-style: dashed; }
+.mnode.out.active { background: #666; color: #fff; }
+.mnode .tog { display: inline-block; width: 20px; height: 20px; line-height: 18px; text-align: center; margin-left: 9px;
+  border: 1px solid currentColor; border-radius: 50%; font-size: 15px; font-family: Georgia, serif; vertical-align: 1px; }
+.mnode.hidden { opacity: 0; pointer-events: none; }
+.zoom { position: absolute; right: 12px; bottom: 12px; z-index: 4; display: flex; gap: 4px; background: #fff;
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px; box-shadow: 0 2px 8px rgba(10,46,112,.08); }
+.zoom button { font-family: inherit; font-size: 17px; min-width: 32px; height: 30px; border: 0; background: none; color: var(--navy);
+  border-radius: 999px; cursor: pointer; padding: 0 8px; }
+.zoom button:hover { background: rgba(10,46,112,.08); }
+.zoom .zl { font-size: 14px; min-width: 52px; }
+.map-note { position: absolute; z-index: 6; width: 380px; max-width: calc(100% - 16px); background: #fff; border: 1px solid rgba(10,46,112,.3);
+  border-radius: 10px; box-shadow: 0 8px 28px rgba(10,46,112,.16); padding: 14px 18px 12px; font-size: 17px; line-height: 1.45; display: none; }
+.map-note.show { display: block; }
+.map-note .nt { font-weight: 700; color: var(--navy); font-size: 20px; padding-right: 22px; }
+.map-note .ng { font-size: 12.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--navy); opacity: .6; margin: 2px 0 8px; }
+.map-note .nx { margin: 8px 0 2px; font-size: 16px; }
+.map-note .nx b { color: var(--navy); }
+.map-note .nv { margin: 10px 0 4px; background: rgba(38,128,124,.07); border-left: 3px solid rgb(38,128,124); border-radius: 0 8px 8px 0; padding: 8px 12px; font-size: 16px; }
+.map-note .nv .nvl { display: block; font-size: 12.5px; letter-spacing: 1px; text-transform: uppercase; color: rgb(38,128,124); font-weight: 700; margin-bottom: 3px; }
+.map-note .nv b { color: rgb(38,128,124); }
+.map-note .close { position: absolute; top: 8px; right: 12px; cursor: pointer; color: var(--navy); font-size: 20px; line-height: 1; }
+.map-note a { color: var(--navy); }
+.pill { display: inline-block; font-size: 12.5px; letter-spacing: .5px; padding: 1px 9px; border-radius: 10px; margin-top: 6px; }
+.pill.in { background: rgba(10,46,112,.1); color: var(--navy); }
+.pill.out { background: rgba(0,0,0,.06); color: #555; }
+.map-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 16px; margin-top: 4px; }
+.map-tools button { font-family: inherit; font-size: 16px; color: var(--navy); background: #fff; border: 1px solid var(--line);
+  border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+.map-tools button:hover { border-color: var(--navy); }
+.map-tools .hint { opacity: .65; font-style: italic; }
+.legend { display: inline-flex; gap: 14px; margin-left: auto; opacity: .8; }
+.legend span::before { content: ""; display: inline-block; width: 22px; height: 12px; border-radius: 6px; margin-right: 6px; vertical-align: -1px;
+  border: 1px solid rgba(10,46,112,.45); }
+.legend .lo::before { border: 1px dashed rgba(0,0,0,.3); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="../../index.html" class="brand-link"><div class="brand">VB Strategies</div></a>
+  <nav class="nav">
+    <a href="../../index.html" class="nav-link">Home</a>
+    <a href="../../investments.html" class="nav-link">On Investments</a>
+    <a href="../../blog.html" class="nav-link active">Blog</a>
+    <a href="../../about.html" class="nav-link">About</a>
+  </nav>
+</header>
+
+<main class="container">
+
+  <a href="../sectors-of-the-market.html#industrials" class="back-link">← Back to The Sectors of the Market</a>
+
+  <div class="section" style="margin-bottom:28px">
+    <p class="eyebrow">Sector map · GICS 20</p>
+    <h1>Industrials</h1>
+    <p class="section-sub">The companies that build, equip, move and service the rest of the economy: defence, machinery, electrical equipment, construction, transport and business services. Three industry groups with very different cycles.</p>
+    <p class="section-sub" style="margin-top:10px"><strong>In VB Europe Strategic:</strong> Aerospace &amp; Defense (security and defence), Electrical Equipment (energy independence), and Machinery, Construction &amp; Engineering, Building Products and Industrial Conglomerates (industry and infrastructure). Distributors, business services and transportation are outside.</p>
+    <div class="map-tools">
+      <button id="expand">Expand all</button><button id="collapse">Collapse</button>
+      <span class="hint">Click a node for its description and valuation notes; + / − opens a branch. Drag to move, Ctrl + scroll or pinch to zoom.</span>
+      <span class="legend"><span>in universe</span><span class="lo">outside</span></span>
+    </div>
+  </div>
+
+  <div class="map-board" id="board">
+    <div class="map-clip" id="clip">
+      <div class="map-stage" id="stage"><div class="map-canvas" id="canvas"><svg></svg></div></div>
+      <div class="zoom"><button id="zout" title="Zoom out">−</button><button class="zl" id="zfit" title="Fit to view"><span id="zl">100%</span></button><button id="zin" title="Zoom in">+</button></div>
+    </div>
+    <div class="map-note" id="note"></div>
+  </div>
+
+  <div class="section prose">
+    <p style="font-size:16px;opacity:.75;font-style:italic">Structure follows GICS (MSCI and S&amp;P Dow Jones Indices, 2023 revision). A company's classification can differ by provider and change over time; check it before relying on it. Company names are examples for orientation, not recommendations. Universe marking follows the VB Europe Strategic statute v1.2.</p>
+  </div>
+<script>
+(function(){
+  const DATA = {"tree": {"name": "Industrials", "desc": "The most varied sector. A useful first split: <b>long-cycle</b> businesses with multi-year order books (defence, grid equipment, rail) versus <b>short-cycle</b> ones that react to the economy within months (trucks, tools, staffing, freight).", "flag": "part", "gics": "GICS 20 · Sector", "children": [{"name": "Capital Goods", "desc": "Makers of aircraft, weapons, machines, electrical equipment and buildings, plus the contractors who build infrastructure. The core of the portfolio’s industry, defence and energy pillars.", "flag": "part", "gics": "2010 · Industry group", "children": [{"name": "Aerospace & Defense", "desc": "Military equipment, munitions, aircraft, engines and space. European defence budgets are rising toward and above 2% of GDP, and procurement contracts run for many years.", "ex": "<a href=\"https://www.rheinmetall.com/en/investor-relations\" target=\"_blank\" rel=\"noopener\">Rheinmetall</a> (DE), Thales (FR), Leonardo (IT), Saab (SE), Kongsberg (NO), Hensoldt (DE), Safran (FR), Airbus (FR/NL), BAE Systems (UK)", "flag": "in", "gics": "201010 · Industry", "val": "<b>Backlog in years of revenue</b> and <b>book-to-bill</b>; <b>EV/EBIT</b> and <b>P/E</b> against order growth (the market already pays a premium); <b>cash conversion</b> and <b>customer advances</b>; for civil aerospace, delivery rates and aftermarket."}, {"name": "Building Products", "desc": "Doors, locks, insulation, windows, heating and plumbing systems. Demand comes from renovation more than new building, helped by energy-efficiency rules.", "ex": "Assa Abloy (SE), Kingspan (IE), Saint-Gobain (FR), Geberit (CH), Rockwool (DK), Nibe (SE)", "flag": "in", "gics": "201020 · Industry", "val": "<b>EV/EBITDA</b> and <b>P/E</b>; split between renovation and new build; <b>pricing power</b> versus input costs; organic growth."}, {"name": "Construction & Engineering", "desc": "Contractors building roads, rail, energy and civil infrastructure; some also own concessions (motorways, airports).", "ex": "<a href=\"https://www.vinci.com/en/investors\" target=\"_blank\" rel=\"noopener\">Vinci</a> (FR), Skanska (SE), Strabag (AT), ACS (ES), Eiffage (FR)", "flag": "in", "gics": "201030 · Industry", "val": "<b>Backlog</b> and its <b>margin</b> (fixed-price contracts can turn into losses); <b>net cash</b> and working capital; for groups with concessions, a <b>sum of the parts</b>."}, {"name": "Electrical Equipment", "desc": "Grid equipment, cables, switches, automation and wind turbines: the hardware of electrification and the energy transition.", "flag": "in", "gics": "201040 · Industry", "children": [{"name": "Electrical Components & Equipment", "desc": "Low- and medium-voltage equipment, automation, cables.", "ex": "Schneider Electric (FR), ABB (CH), Legrand (FR), Prysmian (IT), Nexans (FR)", "flag": "in", "gics": "Sub-industry"}, {"name": "Heavy Electrical Equipment", "desc": "Turbines, transformers, large power equipment.", "ex": "Siemens Energy (DE), Vestas (DK), Nordex (DE)", "flag": "in", "gics": "Sub-industry"}], "val": "<b>Orders and backlog</b> (grid projects run for years); <b>EV/EBIT</b> and <b>P/E</b> versus growth; margin on new orders; for wind turbines, <b>pricing of new orders</b> and warranty provisions."}, {"name": "Industrial Conglomerates", "desc": "Groups with many industrial businesses under one roof.", "ex": "Siemens (DE), Honeywell (US), 3M (US)", "flag": "in", "gics": "201050 · Industry", "val": "<b>Sum of the parts</b>: value each division on peer multiples and compare with the market value; the gap is the <b>conglomerate discount</b>."}, {"name": "Machinery", "desc": "Trucks, construction and farm machines, compressors, pumps, elevators and industrial components.", "flag": "in", "gics": "201060 · Industry", "children": [{"name": "Construction Machinery & Heavy Transportation Equipment", "desc": "Trucks, buses, rail vehicles, construction machines.", "ex": "Volvo (SE), Daimler Truck (DE), Alstom (FR)", "flag": "in", "gics": "Sub-industry"}, {"name": "Agricultural & Farm Machinery", "desc": "Tractors, harvesters, irrigation. Also part of the food and agriculture pillar.", "ex": "CNH Industrial (UK/US), Deere (US), AGCO (US)", "flag": "in", "gics": "Sub-industry"}, {"name": "Industrial Machinery & Supplies & Components", "desc": "Compressors, tools, bearings, elevators, process equipment.", "ex": "Atlas Copco (SE), Sandvik (SE), Kone (FI), Schindler (CH), Alfa Laval (SE), GEA (DE), SKF (SE)", "flag": "in", "gics": "Sub-industry"}], "val": "Short-cycle: <b>orders</b> and <b>EV/EBIT on mid-cycle margins</b>. Look for a high <b>service and aftermarket share</b> and <b>ROIC</b> well above cost of capital (Atlas Copco is the textbook case)."}, {"name": "Trading Companies & Distributors", "desc": "Distributors of industrial products, chemicals and equipment rental.", "ex": "Brenntag (DE), Rexel (FR), Bunzl (UK), Ashtead (UK)", "flag": "out", "gics": "201070 · Industry", "val": "<b>EV/EBITA</b>, gross margin, <b>working-capital intensity</b> and growth from acquisitions."}], "val": "<b>Orders, backlog and book-to-bill</b>; <b>EV/EBIT</b> versus peers and history; <b>aftermarket share</b> of revenue (services and spare parts are steadier and higher margin than new equipment)."}, {"name": "Commercial & Professional Services", "desc": "Businesses that sell services to other companies: testing and inspection, staffing, data, security, cleaning.", "flag": "out", "gics": "2020 · Industry group", "children": [{"name": "Commercial Services & Supplies", "desc": "Facility services, security, waste, office supplies, printing.", "ex": "Securitas (SE), ISS (DK), Elis (FR), Rentokil (UK)", "flag": "out", "gics": "202010 · Industry"}, {"name": "Professional Services", "desc": "Knowledge-based services sold to companies.", "flag": "out", "gics": "202020 · Industry", "children": [{"name": "Human Resource & Employment Services", "desc": "Staffing and recruitment; an early-cycle indicator.", "ex": "Randstad (NL), Adecco (CH)", "flag": "out", "gics": "Sub-industry"}, {"name": "Research & Consulting Services", "desc": "Testing, inspection and certification; information services.", "ex": "SGS (CH), Bureau Veritas (FR), Intertek (UK), RELX (UK)", "flag": "out", "gics": "Sub-industry"}, {"name": "Data Processing & Outsourced Services", "desc": "Outsourced customer service and back-office.", "ex": "Teleperformance (FR)", "flag": "out", "gics": "Sub-industry"}]}], "val": "Asset-light: <b>P/E</b> and <b>EV/EBITA</b>, <b>organic growth</b>, <b>margin</b> and <b>cash conversion</b>; staffing is highly cyclical."}, {"name": "Transportation", "desc": "Moving goods and people, and the infrastructure that makes it possible.", "flag": "out", "gics": "2030 · Industry group", "children": [{"name": "Air Freight & Logistics", "desc": "Parcel, freight forwarding, contract logistics.", "ex": "DHL Group (DE), DSV (DK), Kuehne+Nagel (CH)", "flag": "out", "gics": "203010 · Industry"}, {"name": "Passenger Airlines", "desc": "Airlines; high fixed costs and fuel sensitivity.", "ex": "Ryanair (IE), Lufthansa (DE), Air France-KLM (FR), IAG (UK/ES)", "flag": "out", "gics": "203020 · Industry"}, {"name": "Marine Transportation", "desc": "Container and bulk shipping.", "ex": "Maersk (DK), Hapag-Lloyd (DE)", "flag": "out", "gics": "203030 · Industry"}, {"name": "Ground Transportation", "desc": "Rail freight, trucking, buses and ride-hailing.", "ex": "FirstGroup (UK), Union Pacific (US), Uber (US)", "flag": "out", "gics": "203040 · Industry"}, {"name": "Transportation Infrastructure", "desc": "Airports, toll roads and rail tunnels, ports.", "flag": "out", "gics": "203050 · Industry", "children": [{"name": "Airport Services", "desc": "Airport operators.", "ex": "Aena (ES), Flughafen Zürich (CH), ADP (FR)", "flag": "out", "gics": "Sub-industry"}, {"name": "Highways & Railtracks", "desc": "Toll roads, rail infrastructure.", "ex": "Getlink (FR)", "flag": "out", "gics": "Sub-industry"}, {"name": "Marine Ports & Services", "desc": "Port operators.", "ex": "Hamburger Hafen (DE)", "flag": "out", "gics": "Sub-industry"}]}], "val": "Operators: <b>EV/EBITDAR</b> (airlines, with leases), yields and load factors, freight rates. Infrastructure (airports, toll roads): <b>DCF of the concession</b>, traffic growth and regulated tariffs."}], "val": "Read the <b>order book</b>: <b>book-to-bill</b> above 1 means growth ahead, and backlog in years of revenue shows visibility. Then <b>EV/EBIT</b> or <b>P/E</b> against growth, <b>margin through the cycle</b>, <b>cash conversion</b> (FCF ÷ net income) and <b>ROIC</b>."}, "openDepth": 2};
+  const clip = document.getElementById('clip'), stage = document.getElementById('stage'), cv = document.getElementById('canvas');
+  const svg = cv.querySelector('svg'), note = document.getElementById('note'), zl = document.getElementById('zl');
+  const ROW = 50, PADY = 34, PADX = 30, GAP = 70, MIN = 0.3, MAX = 2.5;
+  let nodes = [], active = null, baseH = 220, W = 0, H = 0, s = 1, tx = 0, ty = 0, userZoom = false;
+  (function walk(n, depth, parent){ n.depth = depth; n.parent = parent; n.open = depth < (DATA.openDepth || 1); nodes.push(n);
+    (n.children||[]).forEach(c => walk(c, depth+1, n)); })(DATA.tree, 0, null);
+  nodes.forEach(n => {
+    const el = document.createElement('div'); n.el = el;
+    el.className = 'mnode d' + n.depth + (n.flag === 'out' ? ' out' : '');
+    el.innerHTML = n.name + (n.children ? '<span class="tog"></span>' : '');
+    el.addEventListener('click', e => {
+      if (moved) return;
+      if (e.target.classList.contains('tog')) { n.open = !n.open; layout(); return; }
+      if (n.children && !n.open) { n.open = true; layout(); }
+      show(n);
+    });
+    cv.appendChild(el);
+  });
+  function visible(n){ for (let p = n.parent; p; p = p.parent) if (!p.open) return false; return true; }
+  function apply(anim){
+    stage.classList.toggle('anim', !!anim);
+    stage.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+    zl.textContent = Math.round(s*100) + '%';
+    if (active) place(active);
+  }
+  function fit(){
+    const cw = clip.clientWidth;
+    s = Math.min(1, cw / W); tx = Math.max(0, (cw - W*s) / 2) ; ty = 0;
+    baseH = Math.max(220, H*s); clip.style.height = baseH + 'px';
+  }
+  function layout(){
+    const colX = [], maxW = [];
+    nodes.forEach(n => { maxW[n.depth] = Math.max(maxW[n.depth]||0, n.el.offsetWidth); });
+    let x = PADX; maxW.forEach((w,i) => { colX[i] = x; x += w + GAP; });
+    let slot = 0;
+    (function placeTree(n){
+      const kids = n.open && n.children ? n.children : [];
+      if (!kids.length) { n.y = PADY + slot * ROW + ROW/2; slot++; }
+      else { kids.forEach(placeTree); n.y = (kids[0].y + kids[kids.length-1].y) / 2; }
+    })(DATA.tree);
+    nodes.forEach(n => {
+      if (!visible(n)) { const p = n.parent; n.y = p.y; n.x = colX[p.depth]; n.el.classList.add('hidden'); }
+      else { n.x = colX[n.depth]; n.el.classList.remove('hidden'); }
+      n.el.style.left = n.x + 'px'; n.el.style.top = n.y + 'px';
+      const t = n.el.querySelector('.tog'); if (t) t.textContent = n.open ? '−' : '+';
+    });
+    W = x - GAP + PADX; H = PADY*2 + slot*ROW;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    if (!userZoom) fit(); else { baseH = Math.max(baseH, Math.min(H*s, 0.8*innerHeight)); clip.style.height = baseH + 'px'; }
+    apply(false);
+    const t0 = performance.now();
+    (function frame(){ draw(); if (performance.now() - t0 < 360) requestAnimationFrame(frame); else if (active) place(active); })();
+  }
+  function draw(){
+    let d = '';
+    nodes.forEach(n => { if (!n.parent || n.el.classList.contains('hidden')) return;
+      const a = n.parent.el, b = n.el;
+      const x1 = a.offsetLeft + a.offsetWidth, y1 = a.offsetTop, x2 = b.offsetLeft, y2 = b.offsetTop, m = (x1+x2)/2;
+      d += `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2} `; });
+    svg.innerHTML = '<path d="' + d + '"/>';
+  }
+  function show(n){
+    if (active) active.el.classList.remove('active');
+    active = n; n.el.classList.add('active');
+    let h = '<span class="close" title="Close">×</span><div class="nt">' + n.name + '</div>';
+    if (n.gics) h += '<div class="ng">' + n.gics + '</div>';
+    if (n.desc) h += '<div>' + n.desc + '</div>';
+    if (n.ex) h += '<div class="nx"><b>Examples:</b> ' + n.ex + '</div>';
+    if (n.val) h += '<div class="nv"><span class="nvl">What to watch in valuation</span>' + n.val + '</div>';
+    if (n.flag === 'in') h += '<span class="pill in">In VB Europe Strategic universe</span>';
+    if (n.flag === 'out') h += '<span class="pill out">Outside the universe</span>';
+    if (n.flag === 'part') h += '<span class="pill in">Partly in the universe</span>';
+    note.innerHTML = h; note.classList.add('show');
+    note.querySelector('.close').onclick = e => { e.stopPropagation(); hide(); };
+    place(n); requestAnimationFrame(() => place(n));
+  }
+  function hide(){ note.classList.remove('show'); if (active) active.el.classList.remove('active'); active = null; clip.style.height = baseH + 'px'; }
+  function place(n){
+    const NW = note.offsetWidth, bw = clip.clientWidth, el = n.el;
+    const nx = tx + el.offsetLeft*s, ny = ty + el.offsetTop*s, nw = el.offsetWidth*s, nh = el.offsetHeight*s;
+    let left = nx + nw + 14, top = ny - 24;
+    if (left + NW > bw - 8 || (n.children && n.open)) { left = Math.max(8, Math.min(nx, bw - NW - 8)); top = ny + nh/2 + 10; }
+    top = Math.max(8, top); note.style.left = left + 'px'; note.style.top = top + 'px';
+    clip.style.height = Math.max(baseH, top + note.offsetHeight + 14) + 'px';
+  }
+  function zoomAt(f, cx, cy, anim){
+    const ns = Math.min(MAX, Math.max(MIN, s * f)); if (ns === s) return;
+    tx = cx - (cx - tx) * ns / s; ty = cy - (cy - ty) * ns / s; s = ns; userZoom = true; apply(anim);
+  }
+  document.getElementById('zin').onclick = () => zoomAt(1.25, clip.clientWidth/2, clip.clientHeight/2, true);
+  document.getElementById('zout').onclick = () => zoomAt(0.8, clip.clientWidth/2, clip.clientHeight/2, true);
+  document.getElementById('zfit').onclick = () => { userZoom = false; fit(); apply(true); };
+  clip.addEventListener('wheel', e => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault(); const r = clip.getBoundingClientRect();
+    zoomAt(Math.exp(-e.deltaY * 0.0025), e.clientX - r.left, e.clientY - r.top, false);
+  }, { passive: false });
+  // drag to pan, two-finger pinch
+  const pts = new Map(); let moved = false, start = null, pinch = null;
+  clip.addEventListener('pointerdown', e => {
+    if (e.target.closest('.zoom')) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false;
+    if (pts.size === 1) start = { x: e.clientX, y: e.clientY, tx, ty };
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x-b.x, a.y-b.y), s }; }
+  });
+  clip.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = clip.getBoundingClientRect();
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a.x-b.x, a.y-b.y);
+      zoomAt(pinch.s * d / pinch.d / s, (a.x+b.x)/2 - r.left, (a.y+b.y)/2 - r.top, false); moved = true; return;
+    }
+    if (start) {
+      const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      if (!moved && Math.hypot(dx, dy) < 5) return;
+      if (!moved) { try { clip.setPointerCapture(e.pointerId); } catch(_){} }
+      moved = true; clip.classList.add('drag'); tx = start.tx + dx; ty = start.ty + dy; userZoom = true; apply(false);
+    }
+  });
+  function up(e){ pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) { start = null; clip.classList.remove('drag'); setTimeout(() => moved = false, 0); } }
+  clip.addEventListener('pointerup', up); clip.addEventListener('pointercancel', up);
+  clip.addEventListener('click', e => { if (!moved && !e.target.closest('.mnode') && !e.target.closest('.zoom')) hide(); });
+  document.getElementById('expand').onclick = () => { nodes.forEach(n => n.open = true); layout(); };
+  document.getElementById('collapse').onclick = () => { hide(); nodes.forEach(n => n.open = n.depth === 0); layout(); };
+  window.addEventListener('resize', () => { if (!userZoom) { fit(); apply(false); } });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(layout);
+  layout();
+})();
+</script>
+</main>
+
+
+<footer class="site-footer">
+  <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#0a2e70"><path d="M408.5-340h143q8.99 0 14.74-5.99 5.76-5.99 5.76-14.84v-44.67h-17.5v48h-149v-245h149v48H572v-44.88q0-8.52-5.76-14.57-5.75-6.05-14.74-6.05h-143q-8.99 0-14.74 6.04Q388-607.93 388-599v238q0 8.92 5.76 14.96 5.75 6.04 14.74 6.04Zm72.01 187q-67.42 0-127.14-25.52-59.72-25.53-104.62-70.35-44.9-44.83-70.32-104.29Q153-412.62 153-480.22q0-67.69 25.52-126.91 25.53-59.22 70.35-104.12 44.83-44.9 104.29-70.32Q412.62-807 480.22-807q67.69 0 126.91 25.52 59.22 25.53 104.12 70.35 44.9 44.83 70.32 104.05Q807-547.85 807-480.51q0 67.42-25.52 127.14-25.53 59.72-70.35 104.62-44.83 44.9-104.05 70.32Q547.85-153 480.51-153Zm-.54-17.5q128.53 0 219.03-90.47 90.5-90.46 90.5-219 0-128.53-90.47-219.03-90.46-90.5-219-90.5-128.53 0-219.03 90.47-90.5 90.46-90.5 219 0 128.53 90.47 219.03 90.46 90.5 219 90.5ZM480-480Z"/></svg> 19.11.2026; Vaduz, Liechtenstein
+</footer>
+
+</body>
+</html>

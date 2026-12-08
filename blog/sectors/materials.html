@@ -80,12 +80,14 @@ table.compare td:first-child { font-weight: 700; color: var(--navy); }
 .source-list li { margin-bottom: 4px; }
 </style>
 <style>
-.map-board { position: relative; width: min(1120px, calc(100vw - 40px)); left: 50%; transform: translateX(-50%);
-  border: 1px solid var(--line); border-radius: 14px; margin: 10px 0 18px;
-  background-color: #fafbfd;
-  overflow-x: auto; overflow-y: hidden; }
-.map-canvas { position: relative; margin: 0 auto; transition: height .3s ease; }
-.map-canvas svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.map-board { position: relative; width: min(1120px, calc(100vw - 40px)); left: 50%; transform: translateX(-50%); margin: 10px 0 18px; }
+.map-clip { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #fafbfd;
+  touch-action: pan-y; cursor: grab; transition: height .3s ease; }
+.map-clip.drag { cursor: grabbing; }
+.map-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.map-stage.anim { transition: transform .25s ease; }
+.map-canvas { position: relative; }
+.map-canvas svg { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .map-canvas path { fill: none; stroke: rgba(10,46,112,.45); stroke-width: 1.4; }
 .mnode { position: absolute; transform: translateY(-50%); white-space: nowrap; cursor: pointer; user-select: none;
   font-size: 18px; line-height: 1.2; color: var(--navy); background: #fff; border: 1px solid rgba(10,46,112,.35);
@@ -99,9 +101,14 @@ table.compare td:first-child { font-weight: 700; color: var(--navy); }
 .mnode .tog { display: inline-block; width: 20px; height: 20px; line-height: 18px; text-align: center; margin-left: 9px;
   border: 1px solid currentColor; border-radius: 50%; font-size: 15px; font-family: Georgia, serif; vertical-align: 1px; }
 .mnode.hidden { opacity: 0; pointer-events: none; }
-.map-note { position: absolute; z-index: 5; width: 380px; background: #fff; border: 1px solid rgba(10,46,112,.3);
-  border-radius: 10px; box-shadow: 0 8px 28px rgba(10,46,112,.16); padding: 14px 18px 12px; font-size: 17px; line-height: 1.45;
-  white-space: normal; display: none; }
+.zoom { position: absolute; right: 12px; bottom: 12px; z-index: 4; display: flex; gap: 4px; background: #fff;
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px; box-shadow: 0 2px 8px rgba(10,46,112,.08); }
+.zoom button { font-family: inherit; font-size: 17px; min-width: 32px; height: 30px; border: 0; background: none; color: var(--navy);
+  border-radius: 999px; cursor: pointer; padding: 0 8px; }
+.zoom button:hover { background: rgba(10,46,112,.08); }
+.zoom .zl { font-size: 14px; min-width: 52px; }
+.map-note { position: absolute; z-index: 6; width: 380px; max-width: calc(100% - 16px); background: #fff; border: 1px solid rgba(10,46,112,.3);
+  border-radius: 10px; box-shadow: 0 8px 28px rgba(10,46,112,.16); padding: 14px 18px 12px; font-size: 17px; line-height: 1.45; display: none; }
 .map-note.show { display: block; }
 .map-note .nt { font-weight: 700; color: var(--navy); font-size: 20px; padding-right: 22px; }
 .map-note .ng { font-size: 12.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--navy); opacity: .6; margin: 2px 0 8px; }
@@ -149,13 +156,17 @@ table.compare td:first-child { font-weight: 700; color: var(--navy); }
     <p class="section-sub" style="margin-top:10px"><strong>In VB Europe Strategic:</strong> Construction Materials (industry and infrastructure) and fertilisers (food and agriculture). Metals &amp; Mining and the rest are outside.</p>
     <div class="map-tools">
       <button id="expand">Expand all</button><button id="collapse">Collapse</button>
-      <span class="hint">Click a node for its description and valuation notes, + / − to open or close a branch.</span>
+      <span class="hint">Click a node for its description and valuation notes; + / − opens a branch. Drag to move, Ctrl + scroll or pinch to zoom.</span>
       <span class="legend"><span>in universe</span><span class="lo">outside</span></span>
     </div>
   </div>
 
   <div class="map-board" id="board">
-    <div class="map-canvas" id="canvas"><svg></svg><div class="map-note" id="note"></div></div>
+    <div class="map-clip" id="clip">
+      <div class="map-stage" id="stage"><div class="map-canvas" id="canvas"><svg></svg></div></div>
+      <div class="zoom"><button id="zout" title="Zoom out">−</button><button class="zl" id="zfit" title="Fit to view"><span id="zl">100%</span></button><button id="zin" title="Zoom in">+</button></div>
+    </div>
+    <div class="map-note" id="note"></div>
   </div>
 
   <div class="section prose">
@@ -164,10 +175,10 @@ table.compare td:first-child { font-weight: 700; color: var(--navy); }
 <script>
 (function(){
   const DATA = {"tree": {"name": "Materials", "desc": "Five industries and fifteen sub-industries. Mostly cyclical and capital-intensive; the cost position (energy, raw materials, carbon) decides who earns through the cycle. Specialty chemicals are the exception: they sell know-how, not tonnes.", "flag": "part", "gics": "GICS 15 · Sector", "children": [{"name": "Chemicals", "desc": "Turn oil, gas, salt and minerals into basic and specialised chemicals. Commodity producers live with the cycle and European gas prices; specialty producers sell function and keep higher margins.", "flag": "part", "gics": "151010 · Industry", "children": [{"name": "Commodity Chemicals", "desc": "Bulk products sold on price (plastics, base chemicals). Margins follow the cycle and energy costs.", "ex": "Dow (US), LyondellBasell (US/NL)", "flag": "out", "gics": "15101010", "val": "<b>Product-feedstock spread</b>, industry <b>capacity utilisation</b>, <b>EV/EBITDA mid-cycle</b>, P/B near the trough."}, {"name": "Diversified Chemicals", "desc": "Large groups spanning many product lines.", "ex": "<a href=\"https://www.basf.com/global/en/investors\" target=\"_blank\" rel=\"noopener\">BASF</a> (DE), Solvay (BE)", "flag": "out", "gics": "15101020", "val": "<b>Sum of the parts</b> (commodity parts at low multiples, specialty parts higher), <b>EV/EBITDA</b>, exposure to European gas costs."}, {"name": "Fertilizers & Agricultural Chemicals", "desc": "Nitrogen, phosphate and potash fertilisers and crop protection. Part of the food and agriculture pillar.", "ex": "<a href=\"https://www.yara.com/investor-relations/\" target=\"_blank\" rel=\"noopener\">Yara</a> (NO), K+S (DE), Nutrien (CA)", "flag": "in", "gics": "15101030", "val": "<b>EV/EBITDA at mid-cycle</b> crop-nutrient prices; the <b>gas-to-nitrogen spread</b> (gas is the main cost of ammonia); position on the <b>global cost curve</b>; dividend capacity."}, {"name": "Industrial Gases", "desc": "Oxygen, nitrogen, hydrogen supplied on long contracts; utility-like stability.", "ex": "<a href=\"https://www.airliquide.com/investors\" target=\"_blank\" rel=\"noopener\">Air Liquide</a> (FR), Linde (US/IE)", "flag": "out", "gics": "15101040", "val": "<b>P/E and EV/EBITDA</b> at a premium; <b>ROIC</b>; share of revenue on long take-or-pay contracts; <b>project backlog</b> (e.g. hydrogen, semiconductors)."}, {"name": "Specialty Chemicals", "desc": "Performance products sold on function, not price: flavours, coatings, additives, construction chemicals.", "ex": "Symrise (DE), Givaudan (CH), Sika (CH)", "flag": "out", "gics": "15101050", "val": "<b>P/E, EV/EBITDA</b>, <b>organic growth</b> and <b>pricing power</b> (can they pass on cost increases?); <b>ROIC</b> versus cost of capital."}], "val": "Commodity and diversified: <b>EV/EBITDA on mid-cycle</b> and the <b>spread between product prices and feedstock and energy costs</b>, where European gas prices hurt. Specialty and gases: <b>P/E, EV/EBITDA</b> with a premium for stable margins, plus <b>ROIC</b>."}, {"name": "Construction Materials", "desc": "Cement, aggregates and ready-mix concrete. Heavy, local products that cannot travel far, so regional share and quarry ownership matter. In Europe the carbon price (EU ETS) is a key cost.", "flag": "in", "gics": "151020 · Industry", "children": [{"name": "Construction Materials", "desc": "Cement, aggregates, concrete, asphalt.", "ex": "<a href=\"https://www.heidelbergmaterials.com/en/investor-relations\" target=\"_blank\" rel=\"noopener\">Heidelberg Materials</a> (DE), <a href=\"https://www.holcim.com/investors\" target=\"_blank\" rel=\"noopener\">Holcim</a> (CH), CRH (IE)", "flag": "in", "gics": "15102010", "val": "Volumes and <b>price per tonne</b>, <b>EBITDA per tonne</b>, quarry reserves (years of aggregates), carbon cost per tonne of cement."}], "val": "<b>EV/EBITDA</b> and <b>EV per tonne of cement capacity</b>; <b>ROCE through the cycle</b>; price increases versus energy and <b>carbon costs (EU ETS, CBAM)</b>; decarbonisation capex."}, {"name": "Containers & Packaging", "desc": "Cans, bottles, glass jars, cartons and plastic packaging for consumer goods. Steady demand, sensitive to energy and raw-material prices.", "flag": "out", "gics": "151030 · Industry", "children": [{"name": "Metal, Glass & Plastic Containers", "desc": "Cans, glass bottles, plastic containers.", "ex": "Verallia (FR), Vidrala (ES)", "flag": "out", "gics": "15103010"}, {"name": "Paper & Plastic Packaging", "desc": "Corrugated boxes, cartons, flexible packaging.", "ex": "Smurfit Westrock (IE), Huhtamaki (FI)", "flag": "out", "gics": "15103020"}], "val": "<b>EV/EBITDA</b> and <b>free-cash-flow yield</b>; how fast raw-material and energy costs are <b>passed through</b> to customers; capacity utilisation."}, {"name": "Metals & Mining", "desc": "Producers of aluminium, copper, steel, gold, silver and other metals. Prices are set by the market, so cost position and reserve quality decide who survives a downturn. Excluded by statute v1.2.", "flag": "out", "gics": "151040 · Industry", "children": [{"name": "Aluminum", "desc": "Smelting and rolling; very energy-intensive.", "ex": "Norsk Hydro (NO)", "flag": "out", "gics": "15104010"}, {"name": "Diversified Metals & Mining", "desc": "Several commodities and regions.", "ex": "Glencore (CH), Boliden (SE), BHP, Rio Tinto", "flag": "out", "gics": "15104020"}, {"name": "Copper", "desc": "Copper mining; key input for electrification.", "ex": "KGHM (PL), Freeport-McMoRan (US)", "flag": "out", "gics": "15104025"}, {"name": "Gold", "desc": "Gold mining, from majors to juniors.", "ex": "Newmont (US), Barrick (CA), Agnico Eagle (CA)", "flag": "out", "gics": "15104030", "val": "<b>AISC</b> (all-in sustaining cost per ounce) versus the gold price; <b>EV per ounce</b> of reserves and resources; <b>P/NAV</b>; production growth; jurisdiction risk."}, {"name": "Precious Metals & Minerals", "desc": "Platinum group metals, diamonds, other minerals.", "ex": "Valterra Platinum (ZA, formerly Anglo American Platinum)", "flag": "out", "gics": "15104040"}, {"name": "Silver", "desc": "Silver mining.", "ex": "Pan American Silver (CA)", "flag": "out", "gics": "15104045"}, {"name": "Steel", "desc": "Steel making and processing.", "ex": "ArcelorMittal (LU), Salzgitter (DE), SSAB (SE)", "flag": "out", "gics": "15104050", "val": "<b>EV/EBITDA through the cycle</b>, <b>P/B</b>, <b>EV per tonne of capacity</b>; steel spread over iron ore and coking coal."}], "val": "<b>P/NAV</b> at a long-term commodity price deck; <b>EV/EBITDA</b> at spot and consensus prices; position on the <b>cost curve</b>; <b>reserve life</b>; jurisdiction risk."}, {"name": "Paper & Forest Products", "desc": "Timber, pulp and paper. Nordic groups own large forests, so part of their value is land rather than mills.", "flag": "out", "gics": "151050 · Industry", "children": [{"name": "Forest Products", "desc": "Timber, sawn wood, wood-based materials.", "ex": "Holmen (SE)", "flag": "out", "gics": "15105010"}, {"name": "Paper Products", "desc": "Pulp, paper, board.", "ex": "<a href=\"https://www.upm.com/investors/\" target=\"_blank\" rel=\"noopener\">UPM</a> (FI), Stora Enso (FI)", "flag": "out", "gics": "15105020"}], "val": "<b>EV/EBITDA through the pulp cycle</b>, <b>P/B</b>, and a <b>sum of the parts</b> separating forest land (valued as an asset) from mills."}], "val": "Value on <b>mid-cycle</b> earnings, never peak or trough: <b>EV/EBITDA</b> and <b>ROCE</b> through the cycle, <b>P/B</b> at the bottom. Check the <b>cost position</b> (energy, raw materials, carbon) against competitors."}, "openDepth": 1};
-  const board = document.getElementById('board'), cv = document.getElementById('canvas'), svg = cv.querySelector('svg');
-  const note = document.getElementById('note');
-  const ROW = 50, PADY = 34, PADX = 30, GAP = 70;
-  let nodes = [], active = null, slotCount = 0;
+  const clip = document.getElementById('clip'), stage = document.getElementById('stage'), cv = document.getElementById('canvas');
+  const svg = cv.querySelector('svg'), note = document.getElementById('note'), zl = document.getElementById('zl');
+  const ROW = 50, PADY = 34, PADX = 30, GAP = 70, MIN = 0.3, MAX = 2.5;
+  let nodes = [], active = null, baseH = 220, W = 0, H = 0, s = 1, tx = 0, ty = 0, userZoom = false;
   (function walk(n, depth, parent){ n.depth = depth; n.parent = parent; n.open = depth < (DATA.openDepth || 1); nodes.push(n);
     (n.children||[]).forEach(c => walk(c, depth+1, n)); })(DATA.tree, 0, null);
   nodes.forEach(n => {
@@ -175,6 +186,7 @@ table.compare td:first-child { font-weight: 700; color: var(--navy); }
     el.className = 'mnode d' + n.depth + (n.flag === 'out' ? ' out' : '');
     el.innerHTML = n.name + (n.children ? '<span class="tog"></span>' : '');
     el.addEventListener('click', e => {
+      if (moved) return;
       if (e.target.classList.contains('tog')) { n.open = !n.open; layout(); return; }
       if (n.children && !n.open) { n.open = true; layout(); }
       show(n);
@@ -182,15 +194,26 @@ table.compare td:first-child { font-weight: 700; color: var(--navy); }
     cv.appendChild(el);
   });
   function visible(n){ for (let p = n.parent; p; p = p.parent) if (!p.open) return false; return true; }
+  function apply(anim){
+    stage.classList.toggle('anim', !!anim);
+    stage.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+    zl.textContent = Math.round(s*100) + '%';
+    if (active) place(active);
+  }
+  function fit(){
+    const cw = clip.clientWidth;
+    s = Math.min(1, cw / W); tx = Math.max(0, (cw - W*s) / 2) ; ty = 0;
+    baseH = Math.max(220, H*s); clip.style.height = baseH + 'px';
+  }
   function layout(){
     const colX = [], maxW = [];
     nodes.forEach(n => { maxW[n.depth] = Math.max(maxW[n.depth]||0, n.el.offsetWidth); });
     let x = PADX; maxW.forEach((w,i) => { colX[i] = x; x += w + GAP; });
     let slot = 0;
-    (function place(n){
+    (function placeTree(n){
       const kids = n.open && n.children ? n.children : [];
       if (!kids.length) { n.y = PADY + slot * ROW + ROW/2; slot++; }
-      else { kids.forEach(place); n.y = (kids[0].y + kids[kids.length-1].y) / 2; }
+      else { kids.forEach(placeTree); n.y = (kids[0].y + kids[kids.length-1].y) / 2; }
     })(DATA.tree);
     nodes.forEach(n => {
       if (!visible(n)) { const p = n.parent; n.y = p.y; n.x = colX[p.depth]; n.el.classList.add('hidden'); }
@@ -198,16 +221,18 @@ table.compare td:first-child { font-weight: 700; color: var(--navy); }
       n.el.style.left = n.x + 'px'; n.el.style.top = n.y + 'px';
       const t = n.el.querySelector('.tog'); if (t) t.textContent = n.open ? '−' : '+';
     });
-    cv.style.width = Math.max(x - GAP + PADX + 20, board.clientWidth) + 'px';
-    slotCount = slot; cv.style.height = (PADY*2 + slot*ROW) + 'px';
+    W = x - GAP + PADX; H = PADY*2 + slot*ROW;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    if (!userZoom) fit(); else { baseH = Math.max(baseH, Math.min(H*s, 0.8*innerHeight)); clip.style.height = baseH + 'px'; }
+    apply(false);
     const t0 = performance.now();
     (function frame(){ draw(); if (performance.now() - t0 < 360) requestAnimationFrame(frame); else if (active) place(active); })();
   }
   function draw(){
-    const cr = cv.getBoundingClientRect(); let d = '';
+    let d = '';
     nodes.forEach(n => { if (!n.parent || n.el.classList.contains('hidden')) return;
-      const a = n.parent.el.getBoundingClientRect(), b = n.el.getBoundingClientRect();
-      const x1 = a.right - cr.left, y1 = a.top + a.height/2 - cr.top, x2 = b.left - cr.left, y2 = b.top + b.height/2 - cr.top, m = (x1+x2)/2;
+      const a = n.parent.el, b = n.el;
+      const x1 = a.offsetLeft + a.offsetWidth, y1 = a.offsetTop, x2 = b.offsetLeft, y2 = b.offsetTop, m = (x1+x2)/2;
       d += `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2} `; });
     svg.innerHTML = '<path d="' + d + '"/>';
   }
@@ -226,21 +251,56 @@ table.compare td:first-child { font-weight: 700; color: var(--navy); }
     note.querySelector('.close').onclick = e => { e.stopPropagation(); hide(); };
     place(n); requestAnimationFrame(() => place(n));
   }
-  function hide(){ note.classList.remove('show'); if (active) active.el.classList.remove('active'); active = null; cv.style.height = (PADY*2 + slotCount*ROW) + 'px'; }
+  function hide(){ note.classList.remove('show'); if (active) active.el.classList.remove('active'); active = null; clip.style.height = baseH + 'px'; }
   function place(n){
-    const W = note.offsetWidth, H = note.offsetHeight, bw = cv.offsetWidth;
-    const nh = n.el.offsetHeight, nw = n.el.offsetWidth;
-    let left = n.x + nw + 16, top = n.y - 24;
-    if (left + W > bw - 8 || (n.children && n.open)) { left = Math.max(8, Math.min(n.x, bw - W - 8)); top = n.y + nh/2 + 10; }
-    top = Math.max(8, top);
-    const need = top + H + 40, base = PADY*2 + slotCount*ROW;
-    cv.style.height = Math.max(base, need) + 'px';
-    note.style.left = left + 'px'; note.style.top = top + 'px';
+    const NW = note.offsetWidth, bw = clip.clientWidth, el = n.el;
+    const nx = tx + el.offsetLeft*s, ny = ty + el.offsetTop*s, nw = el.offsetWidth*s, nh = el.offsetHeight*s;
+    let left = nx + nw + 14, top = ny - 24;
+    if (left + NW > bw - 8 || (n.children && n.open)) { left = Math.max(8, Math.min(nx, bw - NW - 8)); top = ny + nh/2 + 10; }
+    top = Math.max(8, top); note.style.left = left + 'px'; note.style.top = top + 'px';
+    clip.style.height = Math.max(baseH, top + note.offsetHeight + 14) + 'px';
   }
+  function zoomAt(f, cx, cy, anim){
+    const ns = Math.min(MAX, Math.max(MIN, s * f)); if (ns === s) return;
+    tx = cx - (cx - tx) * ns / s; ty = cy - (cy - ty) * ns / s; s = ns; userZoom = true; apply(anim);
+  }
+  document.getElementById('zin').onclick = () => zoomAt(1.25, clip.clientWidth/2, clip.clientHeight/2, true);
+  document.getElementById('zout').onclick = () => zoomAt(0.8, clip.clientWidth/2, clip.clientHeight/2, true);
+  document.getElementById('zfit').onclick = () => { userZoom = false; fit(); apply(true); };
+  clip.addEventListener('wheel', e => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault(); const r = clip.getBoundingClientRect();
+    zoomAt(Math.exp(-e.deltaY * 0.0025), e.clientX - r.left, e.clientY - r.top, false);
+  }, { passive: false });
+  // drag to pan, two-finger pinch
+  const pts = new Map(); let moved = false, start = null, pinch = null;
+  clip.addEventListener('pointerdown', e => {
+    if (e.target.closest('.zoom')) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false;
+    if (pts.size === 1) start = { x: e.clientX, y: e.clientY, tx, ty };
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x-b.x, a.y-b.y), s }; }
+  });
+  clip.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = clip.getBoundingClientRect();
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a.x-b.x, a.y-b.y);
+      zoomAt(pinch.s * d / pinch.d / s, (a.x+b.x)/2 - r.left, (a.y+b.y)/2 - r.top, false); moved = true; return;
+    }
+    if (start) {
+      const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      if (!moved && Math.hypot(dx, dy) < 5) return;
+      if (!moved) { try { clip.setPointerCapture(e.pointerId); } catch(_){} }
+      moved = true; clip.classList.add('drag'); tx = start.tx + dx; ty = start.ty + dy; userZoom = true; apply(false);
+    }
+  });
+  function up(e){ pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) { start = null; clip.classList.remove('drag'); setTimeout(() => moved = false, 0); } }
+  clip.addEventListener('pointerup', up); clip.addEventListener('pointercancel', up);
+  clip.addEventListener('click', e => { if (!moved && !e.target.closest('.mnode') && !e.target.closest('.zoom')) hide(); });
   document.getElementById('expand').onclick = () => { nodes.forEach(n => n.open = true); layout(); };
   document.getElementById('collapse').onclick = () => { hide(); nodes.forEach(n => n.open = n.depth === 0); layout(); };
-  cv.addEventListener('click', e => { if (e.target === cv || e.target === svg) hide(); });
-  window.addEventListener('resize', layout);
+  window.addEventListener('resize', () => { if (!userZoom) { fit(); apply(false); } });
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(layout);
   layout();
 })();
