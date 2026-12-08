@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Energy — Sector Map — VB Strategies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<style>
+/* == DOLADĚNÍ VELIKOSTÍ == */
+.container { max-width: 920px; }
+.prose p, .prose ul, .prose ol, .prose li, .numbered li { font-size: 19px; }
+.container h3 { font-size: 20px; }
+.quant-note { font-size: 18px; }
+.quant-note svg { height: 18px; width: 18px; vertical-align: middle; }
+table.compare { font-size: 16px; }
+
+/* == ČLÁNKOVÉ STYLY == */
+.prose p { margin-bottom: 14px; text-align: justify; font-size: 19px; }
+.prose p:last-child { margin-bottom: 0; }
+.prose strong { color: var(--navy); font-weight: 700; }
+.prose ul { margin: 0 0 16px 22px; }
+.prose li { margin-bottom: 8px; }
+.prose h3 { margin: 26px 0 10px; }
+.article-lead { font-size: 20px; line-height: 1.55; opacity: 0.9; margin-bottom: 10px; }
+.article-meta { font-style: italic; font-size: 17px; color: var(--navy); opacity: 0.7; margin-bottom: 32px; }
+.eyebrow { font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--navy); opacity: 0.55; font-weight: 600; margin-bottom: 6px; }
+.quant-note { border-left: 3px solid var(--navy); background: rgba(10, 46, 112, 0.04); border-radius: 0 8px 8px 0; padding: 14px 20px; margin: 18px 0; }
+.quant-note .quant-label { display: inline-block; font-weight: 700; color: var(--navy); letter-spacing: 0.5px; font-size: 15px; text-transform: uppercase; margin-bottom: 4px; }
+.sources { font-style: italic; font-size: 16px; opacity: 0.7; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.sources a { color: var(--navy); text-decoration: none; border-bottom: 1px solid var(--line); }
+.sources a:hover { border-bottom-color: var(--navy); }
+.callout { border: 1px solid var(--line); border-radius: 8px; background: rgba(10, 46, 112, 0.04); padding: 18px 22px; margin: 22px 0; font-size: 18px; }
+.callout .callout-title { font-weight: 700; color: var(--navy); font-size: 20px; margin-bottom: 6px; }
+.table-wrap { overflow-x: auto; margin: 20px 0; -webkit-overflow-scrolling: touch; }
+table.compare { border-collapse: collapse; width: 100%; min-width: 640px; }
+table.compare th, table.compare td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+table.compare thead th { color: var(--navy); font-weight: 700; border-bottom: 2px solid var(--line); }
+table.compare tbody tr:hover { background: rgba(10, 46, 112, 0.03); }
+table.compare td:first-child { font-weight: 700; color: var(--navy); }
+.back-link { display: inline-block; margin-bottom: 20px; color: var(--navy); text-decoration: none; font-size: 18px; opacity: 0.8; }
+.back-link:hover { opacity: 1; }
+
+/* == UČEBNÍ PRVKY == */
+.toc { border: 1px solid var(--line); border-radius: 8px; padding: 20px 24px; margin: 24px 0 40px; background: rgba(10,46,112,0.02); }
+.toc-title { font-weight: 700; color: var(--navy); font-size: 17px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+.toc ol { margin: 0 0 0 20px; font-size: 17px; }
+.toc li { margin-bottom: 8px; }
+.toc a { color: var(--navy); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+.inst { margin: 0 0 56px; scroll-margin-top: 90px; padding-top: 12px; }
+.inst-header { border-bottom: 2px solid var(--navy); padding-bottom: 10px; margin-bottom: 18px; }
+.inst-num { font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--navy); opacity: 0.55; font-weight: 600; }
+.inst-title { font-size: 27px; font-weight: 700; color: var(--navy); margin: 2px 0 0; }
+.inst-sub { font-size: 16px; opacity: 0.7; font-style: italic; }
+.layer-label { font-size: 15px; letter-spacing: 1px; text-transform: uppercase; color: var(--navy); font-weight: 700; opacity: 0.7; margin: 24px 0 8px; padding-left: 10px; border-left: 3px solid var(--navy); }
+.watchout { border-left: 3px solid #b04a2f; background: rgba(176,74,47,0.05); border-radius: 0 8px 8px 0; padding: 14px 20px; margin: 18px 0; font-size: 18px; }
+.watchout .wo-label { display: inline-block; font-weight: 700; color: #b04a2f; letter-spacing: 0.5px; font-size: 15px; text-transform: uppercase; margin-bottom: 4px; }
+.glossary dt { font-weight: 700; color: var(--navy); font-size: 18px; margin-top: 14px; }
+.glossary dd { margin: 2px 0 0; font-size: 18px; opacity: 0.9; }
+/* Seniority ladder */
+.ladder { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 18px 0; }
+.rung { padding: 12px 18px; border-bottom: 1px solid var(--line-soft); font-size: 17px; }
+.rung:last-child { border-bottom: none; }
+.rung .r-name { font-weight: 700; color: var(--navy); }
+.rung.r1 { background: rgba(10,46,112,0.10); }
+.rung.r2 { background: rgba(10,46,112,0.075); }
+.rung.r3 { background: rgba(10,46,112,0.05); }
+.rung.r4 { background: rgba(10,46,112,0.03); }
+.rung.r5 { background: rgba(10,46,112,0.015); }
+/* Key facts box */
+.facts { border: 1px solid var(--line); border-radius: 8px; padding: 4px 22px 8px; margin: 18px 0; }
+.facts .f-row { padding: 10px 0; border-bottom: 1px solid var(--line-soft); font-size: 18px; }
+.facts .f-row:last-child { border-bottom: none; }
+.facts .f-name { font-weight: 700; color: var(--navy); }
+.article-meta a, .prose a { color: var(--navy); }
+.source-list { font-size: 15px; line-height: 1.55; padding-left: 32px; margin: 6px 0 0; opacity: 0.85; }
+.source-list li { margin-bottom: 4px; }
+</style>
+<style>
+.map-board { position: relative; width: min(1120px, calc(100vw - 40px)); left: 50%; transform: translateX(-50%);
+  border: 1px solid var(--line); border-radius: 14px; margin: 10px 0 18px;
+  background-color: #fff; background-image: radial-gradient(rgba(10,46,112,.16) 1px, transparent 1.2px); background-size: 22px 22px;
+  overflow-x: auto; overflow-y: hidden; }
+.map-canvas { position: relative; margin: 0 auto; transition: height .3s ease; }
+.map-canvas svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.map-canvas path { fill: none; stroke: rgba(10,46,112,.45); stroke-width: 1.4; }
+.mnode { position: absolute; transform: translateY(-50%); white-space: nowrap; cursor: pointer; user-select: none;
+  font-size: 18px; line-height: 1.2; color: var(--navy); background: #fff; border: 1px solid rgba(10,46,112,.35);
+  border-radius: 999px; padding: 6px 14px; transition: top .3s ease, opacity .25s ease, box-shadow .15s; }
+.mnode:hover { box-shadow: 0 2px 10px rgba(10,46,112,.15); }
+.mnode.d0 { font-size: 26px; font-weight: 700; border: 2px solid var(--navy); padding: 8px 20px; }
+.mnode.d1 { font-weight: 700; }
+.mnode.active { background: var(--navy); color: #fff; }
+.mnode.out { color: #666; border-color: rgba(0,0,0,.2); border-style: dashed; }
+.mnode.out.active { background: #666; color: #fff; }
+.mnode .tog { display: inline-block; width: 20px; height: 20px; line-height: 18px; text-align: center; margin-left: 9px;
+  border: 1px solid currentColor; border-radius: 50%; font-size: 15px; font-family: Georgia, serif; vertical-align: 1px; }
+.mnode.hidden { opacity: 0; pointer-events: none; }
+.map-note { position: absolute; z-index: 5; width: 340px; background: #fff; border: 1px solid rgba(10,46,112,.3);
+  border-radius: 10px; box-shadow: 0 8px 28px rgba(10,46,112,.16); padding: 14px 18px 12px; font-size: 17px; line-height: 1.45;
+  white-space: normal; display: none; }
+.map-note.show { display: block; }
+.map-note .nt { font-weight: 700; color: var(--navy); font-size: 20px; padding-right: 22px; }
+.map-note .ng { font-size: 12.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--navy); opacity: .6; margin: 2px 0 8px; }
+.map-note .nx { margin: 8px 0 2px; font-size: 16px; }
+.map-note .nx b { color: var(--navy); }
+.map-note .close { position: absolute; top: 8px; right: 12px; cursor: pointer; color: var(--navy); font-size: 20px; line-height: 1; }
+.map-note a { color: var(--navy); }
+.pill { display: inline-block; font-size: 12.5px; letter-spacing: .5px; padding: 1px 9px; border-radius: 10px; margin-top: 6px; }
+.pill.in { background: rgba(10,46,112,.1); color: var(--navy); }
+.pill.out { background: rgba(0,0,0,.06); color: #555; }
+.map-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 16px; margin-top: 4px; }
+.map-tools button { font-family: inherit; font-size: 16px; color: var(--navy); background: #fff; border: 1px solid var(--line);
+  border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+.map-tools button:hover { border-color: var(--navy); }
+.map-tools .hint { opacity: .65; font-style: italic; }
+.legend { display: inline-flex; gap: 14px; margin-left: auto; opacity: .8; }
+.legend span::before { content: ""; display: inline-block; width: 22px; height: 12px; border-radius: 6px; margin-right: 6px; vertical-align: -1px;
+  border: 1px solid rgba(10,46,112,.45); }
+.legend .lo::before { border: 1px dashed rgba(0,0,0,.3); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="../../index.html" class="brand-link"><div class="brand">VB Strategies</div></a>
+  <nav class="nav">
+    <a href="../../index.html" class="nav-link">Home</a>
+    <a href="../../investments.html" class="nav-link">On Investments</a>
+    <a href="../../blog.html" class="nav-link active">Blog</a>
+    <a href="../../about.html" class="nav-link">About</a>
+  </nav>
+</header>
+
+<main class="container">
+
+  <a href="../sectors-of-the-market.html#energy" class="back-link">← Back to The Sectors of the Market</a>
+
+  <div class="section" style="margin-bottom:28px">
+    <p class="eyebrow">Sector map · GICS 10</p>
+    <h1>Energy</h1>
+    <p class="section-sub">Fossil fuels and the companies that find, extract, move and refine them. Two industries: the ones who own the hydrocarbons and the ones who drill and service the wells.</p>
+    <p class="section-sub" style="margin-top:10px"><strong>In VB Europe Strategic:</strong> the whole sector except coal sits in the energy-independence pillar.</p>
+    <div class="map-tools">
+      <button id="expand">Expand all</button><button id="collapse">Collapse</button>
+      <span class="hint">Click a node for its description, + / − to open or close a branch.</span>
+      <span class="legend"><span>in universe</span><span class="lo">outside</span></span>
+    </div>
+  </div>
+
+  <div class="map-board" id="board">
+    <div class="map-canvas" id="canvas"><svg></svg><div class="map-note" id="note"></div></div>
+  </div>
+
+  <div class="section prose">
+    <p style="font-size:16px;opacity:.75;font-style:italic">Structure follows GICS (MSCI and S&amp;P Dow Jones Indices, 2023 revision). A company's classification can differ by provider and change over time; check it before relying on it. Company names are examples for orientation, not recommendations. Universe marking follows the VB Europe Strategic statute v1.2.</p>
+  </div>
+<script>
+(function(){
+  const DATA = {"tree": {"name": "Energy", "desc": "The smallest of the eleven sectors by market value. Narrower than the everyday word: solar, wind and most nuclear companies are in Utilities or Industrials, not here. Earnings follow oil and gas prices, so position in the value chain (upstream, midstream, downstream) decides the risk.", "flag": "part", "gics": "GICS 10 · Sector", "children": [{"name": "Energy Equipment & Services", "desc": "Contractors that drill wells and supply equipment and services to oil and gas producers. They are paid from producers’ capex budgets, so they move with the investment cycle, usually with a lag behind the oil price.", "flag": "in", "gics": "101010 · Industry", "children": [{"name": "Oil & Gas Drilling", "desc": "Own drilling rigs (offshore jack-ups, floaters, land rigs) and rent them out on day rates. Earnings depend on rig utilisation and day rates, which swing hard through the cycle.", "ex": "Odfjell Drilling (NO), Borr Drilling (NO), Transocean (CH/US)", "flag": "in", "gics": "10101010 · Sub-industry"}, {"name": "Oil & Gas Equipment & Services", "desc": "Subsea systems, pipes, seismic, well services and engineering for oil and gas fields. More diversified than drillers; large order backlogs give some visibility.", "ex": "<a href=\"https://investors.technipfmc.com/\" target=\"_blank\" rel=\"noopener\">TechnipFMC</a> (UK/US), Saipem (IT), Tenaris (LU), Subsea 7 (LU), SLB (US)", "flag": "in", "gics": "10101020 · Sub-industry"}]}, {"name": "Oil, Gas & Consumable Fuels", "desc": "Companies that own the hydrocarbons or the infrastructure around them: from integrated majors to producers, refiners, pipelines and shipping, plus coal and uranium.", "flag": "part", "gics": "101020 · Industry", "children": [{"name": "Integrated Oil & Gas", "desc": "The majors: production, refining, trading and increasingly power and renewables in one group. The parts hedge each other, which makes earnings steadier than pure producers. Large dividends and buybacks.", "ex": "<a href=\"https://totalenergies.com/investors\" target=\"_blank\" rel=\"noopener\">TotalEnergies</a> (FR), Eni (IT), Equinor (NO), Repsol (ES), OMV (AT), Galp (PT), Shell (UK)", "flag": "in", "gics": "10102010 · Sub-industry"}, {"name": "Oil & Gas Exploration & Production", "desc": "Upstream producers: find and extract oil and gas. The most direct exposure to commodity prices; reserves deplete, so they must keep spending to replace them.", "ex": "<a href=\"https://akerbp.com/en/investor-relations/\" target=\"_blank\" rel=\"noopener\">Aker BP</a> (NO), Vår Energi (NO), Harbour Energy (UK)", "flag": "in", "gics": "10102020 · Sub-industry"}, {"name": "Oil & Gas Refining & Marketing", "desc": "Turn crude into fuels and sell them. Profit is the spread between product prices and crude cost, not the oil price itself. Renewable fuels (HVO, SAF) also sit here.", "ex": "<a href=\"https://www.neste.com/investors\" target=\"_blank\" rel=\"noopener\">Neste</a> (FI), Orlen (PL), Motor Oil Hellas (GR)", "flag": "in", "gics": "10102030 · Sub-industry"}, {"name": "Oil & Gas Storage & Transportation", "desc": "Pipelines, storage terminals and tankers. Pipelines and terminals earn contracted fees on volume, close to a utility; tanker owners earn volatile charter rates.", "ex": "Vopak (NL), Frontline (NO), Hafnia (DK/SG)", "flag": "in", "gics": "10102040 · Sub-industry"}, {"name": "Coal & Consumable Fuels", "desc": "Coal miners and uranium producers. Coal is excluded by the statute; uranium producers also sit in this sub-industry and are a border case for the energy pillar.", "ex": "Cameco (CA, uranium), Kazatomprom (KZ, uranium)", "flag": "out", "gics": "10102050 · Sub-industry"}]}]}, "openDepth": 2};
+  const board = document.getElementById('board'), cv = document.getElementById('canvas'), svg = cv.querySelector('svg');
+  const note = document.getElementById('note');
+  const ROW = 50, PADY = 34, PADX = 30, GAP = 70;
+  let nodes = [], active = null, slotCount = 0;
+  (function walk(n, depth, parent){ n.depth = depth; n.parent = parent; n.open = depth < (DATA.openDepth || 1); nodes.push(n);
+    (n.children||[]).forEach(c => walk(c, depth+1, n)); })(DATA.tree, 0, null);
+  nodes.forEach(n => {
+    const el = document.createElement('div'); n.el = el;
+    el.className = 'mnode d' + n.depth + (n.flag === 'out' ? ' out' : '');
+    el.innerHTML = n.name + (n.children ? '<span class="tog"></span>' : '');
+    el.addEventListener('click', e => {
+      if (e.target.classList.contains('tog')) { n.open = !n.open; layout(); return; }
+      if (n.children && !n.open) { n.open = true; layout(); }
+      show(n);
+    });
+    cv.appendChild(el);
+  });
+  function visible(n){ for (let p = n.parent; p; p = p.parent) if (!p.open) return false; return true; }
+  function layout(){
+    const colX = [], maxW = [];
+    nodes.forEach(n => { maxW[n.depth] = Math.max(maxW[n.depth]||0, n.el.offsetWidth); });
+    let x = PADX; maxW.forEach((w,i) => { colX[i] = x; x += w + GAP; });
+    let slot = 0;
+    (function place(n){
+      const kids = n.open && n.children ? n.children : [];
+      if (!kids.length) { n.y = PADY + slot * ROW + ROW/2; slot++; }
+      else { kids.forEach(place); n.y = (kids[0].y + kids[kids.length-1].y) / 2; }
+    })(DATA.tree);
+    nodes.forEach(n => {
+      if (!visible(n)) { const p = n.parent; n.y = p.y; n.x = colX[p.depth]; n.el.classList.add('hidden'); }
+      else { n.x = colX[n.depth]; n.el.classList.remove('hidden'); }
+      n.el.style.left = n.x + 'px'; n.el.style.top = n.y + 'px';
+      const t = n.el.querySelector('.tog'); if (t) t.textContent = n.open ? '−' : '+';
+    });
+    cv.style.width = Math.max(x - GAP + PADX + 20, board.clientWidth) + 'px';
+    slotCount = slot; cv.style.height = (PADY*2 + slot*ROW) + 'px';
+    const t0 = performance.now();
+    (function frame(){ draw(); if (performance.now() - t0 < 360) requestAnimationFrame(frame); else if (active) place(active); })();
+  }
+  function draw(){
+    const cr = cv.getBoundingClientRect(); let d = '';
+    nodes.forEach(n => { if (!n.parent || n.el.classList.contains('hidden')) return;
+      const a = n.parent.el.getBoundingClientRect(), b = n.el.getBoundingClientRect();
+      const x1 = a.right - cr.left, y1 = a.top + a.height/2 - cr.top, x2 = b.left - cr.left, y2 = b.top + b.height/2 - cr.top, m = (x1+x2)/2;
+      d += `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2} `; });
+    svg.innerHTML = '<path d="' + d + '"/>';
+  }
+  function show(n){
+    if (active) active.el.classList.remove('active');
+    active = n; n.el.classList.add('active');
+    let h = '<span class="close" title="Close">×</span><div class="nt">' + n.name + '</div>';
+    if (n.gics) h += '<div class="ng">' + n.gics + '</div>';
+    if (n.desc) h += '<div>' + n.desc + '</div>';
+    if (n.ex) h += '<div class="nx"><b>Examples:</b> ' + n.ex + '</div>';
+    if (n.flag === 'in') h += '<span class="pill in">In VB Europe Strategic universe</span>';
+    if (n.flag === 'out') h += '<span class="pill out">Outside the universe</span>';
+    if (n.flag === 'part') h += '<span class="pill in">Partly in the universe</span>';
+    note.innerHTML = h; note.classList.add('show');
+    note.querySelector('.close').onclick = e => { e.stopPropagation(); hide(); };
+    place(n);
+  }
+  function hide(){ note.classList.remove('show'); if (active) active.el.classList.remove('active'); active = null; cv.style.height = (PADY*2 + slotCount*ROW) + 'px'; }
+  function place(n){
+    const W = note.offsetWidth, H = note.offsetHeight, bw = cv.offsetWidth;
+    const nh = n.el.offsetHeight, nw = n.el.offsetWidth;
+    let left = n.x + nw + 16, top = n.y - 24;
+    if (left + W > bw - 8 || (n.children && n.open)) { left = Math.max(8, Math.min(n.x, bw - W - 8)); top = n.y + nh/2 + 10; }
+    top = Math.max(8, top);
+    const need = top + H + 16, base = PADY*2 + slotCount*ROW;
+    cv.style.height = Math.max(base, need) + 'px';
+    note.style.left = left + 'px'; note.style.top = top + 'px';
+  }
+  document.getElementById('expand').onclick = () => { nodes.forEach(n => n.open = true); layout(); };
+  document.getElementById('collapse').onclick = () => { hide(); nodes.forEach(n => n.open = n.depth === 0); layout(); };
+  cv.addEventListener('click', e => { if (e.target === cv || e.target === svg) hide(); });
+  window.addEventListener('resize', layout);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(layout);
+  layout();
+})();
+</script>
+</main>
+
+
+<footer class="site-footer">
+  <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#0a2e70"><path d="M408.5-340h143q8.99 0 14.74-5.99 5.76-5.99 5.76-14.84v-44.67h-17.5v48h-149v-245h149v48H572v-44.88q0-8.52-5.76-14.57-5.75-6.05-14.74-6.05h-143q-8.99 0-14.74 6.04Q388-607.93 388-599v238q0 8.92 5.76 14.96 5.75 6.04 14.74 6.04Zm72.01 187q-67.42 0-127.14-25.52-59.72-25.53-104.62-70.35-44.9-44.83-70.32-104.29Q153-412.62 153-480.22q0-67.69 25.52-126.91 25.53-59.22 70.35-104.12 44.83-44.9 104.29-70.32Q412.62-807 480.22-807q67.69 0 126.91 25.52 59.22 25.53 104.12 70.35 44.9 44.83 70.32 104.05Q807-547.85 807-480.51q0 67.42-25.52 127.14-25.53 59.72-70.35 104.62-44.83 44.9-104.05 70.32Q547.85-153 480.51-153Zm-.54-17.5q128.53 0 219.03-90.47 90.5-90.46 90.5-219 0-128.53-90.47-219.03-90.46-90.5-219-90.5-128.53 0-219.03 90.47-90.5 90.46-90.5 219 0 128.53 90.47 219.03 90.46 90.5 219 90.5ZM480-480Z"/></svg> 19.11.2026; Vaduz, Liechtenstein
+</footer>
+
+</body>
+</html>

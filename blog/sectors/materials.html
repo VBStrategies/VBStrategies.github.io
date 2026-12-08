@@ -80,20 +80,47 @@ table.compare td:first-child { font-weight: 700; color: var(--navy); }
 .source-list li { margin-bottom: 4px; }
 </style>
 <style>
-.map-industry { border: 1px solid rgba(10,46,112,.18); border-radius: 10px; padding: 18px 22px 10px; margin: 0 0 22px; }
-.map-industry h2 { font-size: 24px; color: var(--navy); margin: 0 0 4px; }
-.map-industry .gics { font-size: 14px; letter-spacing: 1px; text-transform: uppercase; color: var(--navy); opacity: .6; margin-bottom: 10px; }
-.map-industry .what { font-size: 18px; margin-bottom: 10px; text-align: justify; }
-table.map { border-collapse: collapse; width: 100%; font-size: 16.5px; margin: 6px 0 12px; }
-table.map th { text-align: left; color: var(--navy); border-bottom: 2px solid rgba(10,46,112,.25); padding: 7px 9px; font-weight: 700; }
-table.map td { border-bottom: 1px solid rgba(10,46,112,.1); padding: 7px 9px; vertical-align: top; }
-table.map td:first-child { font-weight: 700; color: var(--navy); width: 26%; }
-.valued { background: rgba(38,128,124,.07); border-left: 3px solid rgb(38,128,124); border-radius: 0 8px 8px 0; padding: 10px 16px; font-size: 17px; margin: 6px 0 12px; }
-.valued b { color: rgb(38,128,124); }
-.pill { display: inline-block; font-size: 13px; letter-spacing: .5px; padding: 1px 9px; border-radius: 10px; margin-left: 8px; vertical-align: middle; }
+.map-board { position: relative; width: min(1120px, calc(100vw - 40px)); left: 50%; transform: translateX(-50%);
+  border: 1px solid var(--line); border-radius: 14px; margin: 10px 0 18px;
+  background-color: #fff; background-image: radial-gradient(rgba(10,46,112,.16) 1px, transparent 1.2px); background-size: 22px 22px;
+  overflow-x: auto; overflow-y: hidden; }
+.map-canvas { position: relative; margin: 0 auto; transition: height .3s ease; }
+.map-canvas svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.map-canvas path { fill: none; stroke: rgba(10,46,112,.45); stroke-width: 1.4; }
+.mnode { position: absolute; transform: translateY(-50%); white-space: nowrap; cursor: pointer; user-select: none;
+  font-size: 18px; line-height: 1.2; color: var(--navy); background: #fff; border: 1px solid rgba(10,46,112,.35);
+  border-radius: 999px; padding: 6px 14px; transition: top .3s ease, opacity .25s ease, box-shadow .15s; }
+.mnode:hover { box-shadow: 0 2px 10px rgba(10,46,112,.15); }
+.mnode.d0 { font-size: 26px; font-weight: 700; border: 2px solid var(--navy); padding: 8px 20px; }
+.mnode.d1 { font-weight: 700; }
+.mnode.active { background: var(--navy); color: #fff; }
+.mnode.out { color: #666; border-color: rgba(0,0,0,.2); border-style: dashed; }
+.mnode.out.active { background: #666; color: #fff; }
+.mnode .tog { display: inline-block; width: 20px; height: 20px; line-height: 18px; text-align: center; margin-left: 9px;
+  border: 1px solid currentColor; border-radius: 50%; font-size: 15px; font-family: Georgia, serif; vertical-align: 1px; }
+.mnode.hidden { opacity: 0; pointer-events: none; }
+.map-note { position: absolute; z-index: 5; width: 340px; background: #fff; border: 1px solid rgba(10,46,112,.3);
+  border-radius: 10px; box-shadow: 0 8px 28px rgba(10,46,112,.16); padding: 14px 18px 12px; font-size: 17px; line-height: 1.45;
+  white-space: normal; display: none; }
+.map-note.show { display: block; }
+.map-note .nt { font-weight: 700; color: var(--navy); font-size: 20px; padding-right: 22px; }
+.map-note .ng { font-size: 12.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--navy); opacity: .6; margin: 2px 0 8px; }
+.map-note .nx { margin: 8px 0 2px; font-size: 16px; }
+.map-note .nx b { color: var(--navy); }
+.map-note .close { position: absolute; top: 8px; right: 12px; cursor: pointer; color: var(--navy); font-size: 20px; line-height: 1; }
+.map-note a { color: var(--navy); }
+.pill { display: inline-block; font-size: 12.5px; letter-spacing: .5px; padding: 1px 9px; border-radius: 10px; margin-top: 6px; }
 .pill.in { background: rgba(10,46,112,.1); color: var(--navy); }
 .pill.out { background: rgba(0,0,0,.06); color: #555; }
-.prose a, table.map a { color: var(--navy); }
+.map-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 16px; margin-top: 4px; }
+.map-tools button { font-family: inherit; font-size: 16px; color: var(--navy); background: #fff; border: 1px solid var(--line);
+  border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+.map-tools button:hover { border-color: var(--navy); }
+.map-tools .hint { opacity: .65; font-style: italic; }
+.legend { display: inline-flex; gap: 14px; margin-left: auto; opacity: .8; }
+.legend span::before { content: ""; display: inline-block; width: 22px; height: 12px; border-radius: 6px; margin-right: 6px; vertical-align: -1px;
+  border: 1px solid rgba(10,46,112,.45); }
+.legend .lo::before { border: 1px dashed rgba(0,0,0,.3); }
 </style>
 </head>
 <body>
@@ -111,53 +138,109 @@ table.map td:first-child { font-weight: 700; color: var(--navy); width: 26%; }
 <main class="container">
 
   <a href="../sectors-of-the-market.html#materials" class="back-link">← Back to The Sectors of the Market</a>
-  <div class="section">
+
+  <div class="section" style="margin-bottom:28px">
     <p class="eyebrow">Sector map · GICS 15</p>
     <h1>Materials</h1>
-    <p class="section-sub">The structure of the sector, example companies, and the numbers each industry is valued on.</p>
-    <p class="article-lead">Materials is one sector in name only. A cement producer, a gold miner and a maker of flavours share a GICS code but almost nothing in how they earn money or how the market prices them. This map breaks the sector into its five industries and fifteen sub-industries, gives examples for each, and lists the metrics an analyst reaches for first.</p>
+    <p class="section-sub">The producers of the physical inputs for everything else: chemicals, cement, packaging, metals, paper. One sector in name only: a cement producer, a gold miner and a maker of flavours earn money in very different ways.</p>
+    <p class="section-sub" style="margin-top:10px"><strong>In VB Europe Strategic:</strong> Construction Materials (industry and infrastructure) and fertilisers (food and agriculture). Metals &amp; Mining and the rest are outside.</p>
+    <div class="map-tools">
+      <button id="expand">Expand all</button><button id="collapse">Collapse</button>
+      <span class="hint">Click a node for its description, + / − to open or close a branch.</span>
+      <span class="legend"><span>in universe</span><span class="lo">outside</span></span>
+    </div>
   </div>
+
+  <div class="map-board" id="board">
+    <div class="map-canvas" id="canvas"><svg></svg><div class="map-note" id="note"></div></div>
+  </div>
+
   <div class="section prose">
-    <p><strong>In VB Europe Strategic.</strong> Two parts of the sector belong to the universe: <strong>Construction Materials</strong> (industry and infrastructure pillar) and <strong>Fertilizers &amp; Agricultural Chemicals</strong> (food and agriculture pillar). Metals &amp; Mining and the rest of the sector are outside it (statute v1.2). Marked below as <span class="pill in">in universe</span> or <span class="pill out">outside</span>.</p>
+    <p style="font-size:16px;opacity:.75;font-style:italic">Structure follows GICS (MSCI and S&amp;P Dow Jones Indices, 2023 revision). A company's classification can differ by provider and change over time; check it before relying on it. Company names are examples for orientation, not recommendations. Universe marking follows the VB Europe Strategic statute v1.2.</p>
   </div>
-  <div class="map-industry" id="chemicals">
-    <div class="gics">151010 · Chemicals</div>
-    <h2>Chemicals<span class="pill in">fertilisers in universe</span></h2>
-    <p class="what">Turn oil, gas, salt and minerals into the basic and specialised chemicals used by almost every other industry. The five sub-industries behave very differently: commodity producers live with the cycle, specialty producers sell know-how.</p>
-    <table class="map"><tr><th>Sub-industry</th><th>What they do</th><th>Examples</th></tr><tr><td>Commodity Chemicals</td><td>Bulk products sold on price (plastics, base chemicals); margins follow the cycle and energy costs</td><td>Dow (US), LyondellBasell (US/NL)</td></tr><tr><td>Diversified Chemicals</td><td>Large groups spanning many product lines</td><td><a href="https://www.basf.com/global/en/investors">BASF</a> (DE), Solvay (BE)</td></tr><tr><td>Fertilizers &amp; Agricultural Chemicals</td><td>Nitrogen, phosphate and potash fertilisers; crop protection</td><td><a href="https://www.yara.com/investor-relations/">Yara</a> (NO), K+S (DE), Nutrien (CA)</td></tr><tr><td>Industrial Gases</td><td>Oxygen, nitrogen, hydrogen on long contracts; utility-like stability</td><td><a href="https://www.airliquide.com/investors">Air Liquide</a> (FR), Linde (US/IE)</td></tr><tr><td>Specialty Chemicals</td><td>Performance products sold on function, not price: flavours, coatings, additives</td><td>Symrise (DE), Givaudan (CH), Sika (CH)</td></tr></table>
-    <div class="valued"><b>How it's valued.</b> Commodity and diversified chemicals: <b>EV/EBITDA on mid-cycle earnings</b> and P/B near the bottom of the cycle; watch the <b>spread between product prices and feedstock and energy costs</b> — European producers suffer when gas is expensive. Specialty chemicals and industrial gases: <b>P/E and EV/EBITDA</b> with a premium for stable margins, plus <b>ROIC</b>. Fertilisers: EV/EBITDA on mid-cycle crop-nutrient prices, the <b>gas-to-nitrogen spread</b> and position on the global cost curve.</div>
-  </div>
-  <div class="map-industry" id="construction">
-    <div class="gics">151020 · Construction Materials</div>
-    <h2>Construction Materials<span class="pill in">in universe</span></h2>
-    <p class="what">Cement, aggregates (sand, gravel, crushed stone) and ready-mix concrete. Heavy, local products: they cannot be transported far economically, so regional market share and quarry ownership matter.</p>
-    <table class="map"><tr><th>Sub-industry</th><th>What they do</th><th>Examples</th></tr><tr><td>Construction Materials</td><td>Cement, aggregates, concrete, asphalt</td><td><a href="https://www.heidelbergmaterials.com/en/investor-relations">Heidelberg Materials</a> (DE), <a href="https://www.holcim.com/investors">Holcim</a> (CH), CRH (IE)</td></tr></table>
-    <div class="valued"><b>How it's valued.</b> <b>EV/EBITDA</b> and <b>EV per tonne of cement capacity</b>; <b>ROCE</b> through the cycle; volumes and price increases versus energy and carbon costs. In Europe the <b>carbon price (EU ETS)</b> is a key cost line and decarbonisation capex a key risk.</div>
-  </div>
-  <div class="map-industry" id="packaging">
-    <div class="gics">151030 · Containers &amp; Packaging</div>
-    <h2>Containers &amp; Packaging<span class="pill out">outside</span></h2>
-    <p class="what">Cans, bottles, glass jars, cartons and plastic packaging for consumer goods — steady demand, sensitive to energy and raw-material prices.</p>
-    <table class="map"><tr><th>Sub-industry</th><th>What they do</th><th>Examples</th></tr><tr><td>Metal, Glass &amp; Plastic Containers</td><td>Cans, glass bottles, plastic containers</td><td>Verallia (FR), Vidrala (ES)</td></tr><tr><td>Paper &amp; Plastic Packaging Products &amp; Materials</td><td>Corrugated boxes, cartons, flexible packaging</td><td>Smurfit Westrock (IE), Huhtamaki (FI)</td></tr></table>
-    <div class="valued"><b>How it's valued.</b> <b>EV/EBITDA</b> and <b>free-cash-flow yield</b>; pass-through of raw-material costs to customers; capacity utilisation.</div>
-  </div>
-  <div class="map-industry" id="metals">
-    <div class="gics">151040 · Metals &amp; Mining</div>
-    <h2>Metals &amp; Mining<span class="pill out">outside</span></h2>
-    <p class="what">Producers of aluminium, copper, steel, gold, silver and other metals. Earnings are driven by commodity prices the company cannot control, so the cost position and the quality of reserves decide who survives a downturn.</p>
-    <table class="map"><tr><th>Sub-industry</th><th>What they do</th><th>Examples</th></tr><tr><td>Aluminum</td><td>Smelting and rolling; very energy-intensive</td><td>Norsk Hydro (NO)</td></tr><tr><td>Diversified Metals &amp; Mining</td><td>Several commodities and regions</td><td>Glencore (CH), Boliden (SE), BHP, Rio Tinto</td></tr><tr><td>Copper</td><td>Copper mining; key for electrification</td><td>KGHM (PL), Freeport-McMoRan (US)</td></tr><tr><td>Gold</td><td>Gold mining, from majors to juniors</td><td>Newmont (US), Barrick (CA), Agnico Eagle (CA)</td></tr><tr><td>Precious Metals &amp; Minerals</td><td>Platinum group metals, diamonds, other minerals</td><td>Valterra Platinum (ZA, formerly Anglo American Platinum)</td></tr><tr><td>Silver</td><td>Silver mining</td><td>Pan American Silver (CA)</td></tr><tr><td>Steel</td><td>Steel making and processing</td><td>ArcelorMittal (LU), Salzgitter (DE), SSAB (SE)</td></tr></table>
-    <div class="valued"><b>How it's valued.</b> Miners: <b>P/NAV</b> — price relative to the net present value of the mines at a long-term commodity price deck; <b>EV/EBITDA</b> at spot and at consensus prices; position on the <b>cost curve</b> and <b>reserve life</b>. Gold miners specifically: <b>AISC</b> (all-in sustaining cost per ounce) versus the gold price, <b>EV per ounce</b> of reserves and resources, production growth and jurisdiction risk. Steel: EV/EBITDA through the cycle, P/B, EV per tonne of capacity.</div>
-  </div>
-  <div class="map-industry" id="paper">
-    <div class="gics">151050 · Paper &amp; Forest Products</div>
-    <h2>Paper &amp; Forest Products<span class="pill out">outside</span></h2>
-    <p class="what">Timber, pulp and paper. Nordic groups own large forests, so part of their value is land and biological assets rather than mills.</p>
-    <table class="map"><tr><th>Sub-industry</th><th>What they do</th><th>Examples</th></tr><tr><td>Forest Products</td><td>Timber, sawn wood, wood-based materials</td><td>Holmen (SE)</td></tr><tr><td>Paper Products</td><td>Pulp, paper, board</td><td><a href="https://www.upm.com/investors/">UPM</a> (FI), Stora Enso (FI)</td></tr></table>
-    <div class="valued"><b>How it's valued.</b> <b>EV/EBITDA</b> through the pulp cycle, <b>P/B</b>, and a <b>sum of the parts</b> separating forest land (valued as an asset) from industrial operations.</div>
-  </div>
-  <div class="section prose">
-    <p style="font-size:16px;opacity:.75;font-style:italic">Classification follows the GICS structure (MSCI and S&amp;P Dow Jones Indices, 2023). Individual companies' classifications can differ by provider and change over time; check the current classification before relying on it. Company names are examples for orientation, not recommendations.</p>
-  </div>
+<script>
+(function(){
+  const DATA = {"tree": {"name": "Materials", "desc": "Five industries and fifteen sub-industries. Mostly cyclical and capital-intensive; the cost position (energy, raw materials, carbon) decides who earns through the cycle. Specialty chemicals are the exception: they sell know-how, not tonnes.", "flag": "part", "gics": "GICS 15 · Sector", "children": [{"name": "Chemicals", "desc": "Turn oil, gas, salt and minerals into basic and specialised chemicals. Commodity producers live with the cycle and European gas prices; specialty producers sell function and keep higher margins.", "flag": "part", "gics": "151010 · Industry", "children": [{"name": "Commodity Chemicals", "desc": "Bulk products sold on price (plastics, base chemicals). Margins follow the cycle and energy costs.", "ex": "Dow (US), LyondellBasell (US/NL)", "flag": "out", "gics": "15101010"}, {"name": "Diversified Chemicals", "desc": "Large groups spanning many product lines.", "ex": "<a href=\"https://www.basf.com/global/en/investors\" target=\"_blank\" rel=\"noopener\">BASF</a> (DE), Solvay (BE)", "flag": "out", "gics": "15101020"}, {"name": "Fertilizers & Agricultural Chemicals", "desc": "Nitrogen, phosphate and potash fertilisers and crop protection. Part of the food and agriculture pillar.", "ex": "<a href=\"https://www.yara.com/investor-relations/\" target=\"_blank\" rel=\"noopener\">Yara</a> (NO), K+S (DE), Nutrien (CA)", "flag": "in", "gics": "15101030"}, {"name": "Industrial Gases", "desc": "Oxygen, nitrogen, hydrogen supplied on long contracts; utility-like stability.", "ex": "<a href=\"https://www.airliquide.com/investors\" target=\"_blank\" rel=\"noopener\">Air Liquide</a> (FR), Linde (US/IE)", "flag": "out", "gics": "15101040"}, {"name": "Specialty Chemicals", "desc": "Performance products sold on function, not price: flavours, coatings, additives, construction chemicals.", "ex": "Symrise (DE), Givaudan (CH), Sika (CH)", "flag": "out", "gics": "15101050"}]}, {"name": "Construction Materials", "desc": "Cement, aggregates and ready-mix concrete. Heavy, local products that cannot travel far, so regional share and quarry ownership matter. In Europe the carbon price (EU ETS) is a key cost.", "flag": "in", "gics": "151020 · Industry", "children": [{"name": "Construction Materials", "desc": "Cement, aggregates, concrete, asphalt.", "ex": "<a href=\"https://www.heidelbergmaterials.com/en/investor-relations\" target=\"_blank\" rel=\"noopener\">Heidelberg Materials</a> (DE), <a href=\"https://www.holcim.com/investors\" target=\"_blank\" rel=\"noopener\">Holcim</a> (CH), CRH (IE)", "flag": "in", "gics": "15102010"}]}, {"name": "Containers & Packaging", "desc": "Cans, bottles, glass jars, cartons and plastic packaging for consumer goods. Steady demand, sensitive to energy and raw-material prices.", "flag": "out", "gics": "151030 · Industry", "children": [{"name": "Metal, Glass & Plastic Containers", "desc": "Cans, glass bottles, plastic containers.", "ex": "Verallia (FR), Vidrala (ES)", "flag": "out", "gics": "15103010"}, {"name": "Paper & Plastic Packaging", "desc": "Corrugated boxes, cartons, flexible packaging.", "ex": "Smurfit Westrock (IE), Huhtamaki (FI)", "flag": "out", "gics": "15103020"}]}, {"name": "Metals & Mining", "desc": "Producers of aluminium, copper, steel, gold, silver and other metals. Prices are set by the market, so cost position and reserve quality decide who survives a downturn. Excluded by statute v1.2.", "flag": "out", "gics": "151040 · Industry", "children": [{"name": "Aluminum", "desc": "Smelting and rolling; very energy-intensive.", "ex": "Norsk Hydro (NO)", "flag": "out", "gics": "15104010"}, {"name": "Diversified Metals & Mining", "desc": "Several commodities and regions.", "ex": "Glencore (CH), Boliden (SE), BHP, Rio Tinto", "flag": "out", "gics": "15104020"}, {"name": "Copper", "desc": "Copper mining; key input for electrification.", "ex": "KGHM (PL), Freeport-McMoRan (US)", "flag": "out", "gics": "15104025"}, {"name": "Gold", "desc": "Gold mining, from majors to juniors.", "ex": "Newmont (US), Barrick (CA), Agnico Eagle (CA)", "flag": "out", "gics": "15104030"}, {"name": "Precious Metals & Minerals", "desc": "Platinum group metals, diamonds, other minerals.", "ex": "Valterra Platinum (ZA, formerly Anglo American Platinum)", "flag": "out", "gics": "15104040"}, {"name": "Silver", "desc": "Silver mining.", "ex": "Pan American Silver (CA)", "flag": "out", "gics": "15104045"}, {"name": "Steel", "desc": "Steel making and processing.", "ex": "ArcelorMittal (LU), Salzgitter (DE), SSAB (SE)", "flag": "out", "gics": "15104050"}]}, {"name": "Paper & Forest Products", "desc": "Timber, pulp and paper. Nordic groups own large forests, so part of their value is land rather than mills.", "flag": "out", "gics": "151050 · Industry", "children": [{"name": "Forest Products", "desc": "Timber, sawn wood, wood-based materials.", "ex": "Holmen (SE)", "flag": "out", "gics": "15105010"}, {"name": "Paper Products", "desc": "Pulp, paper, board.", "ex": "<a href=\"https://www.upm.com/investors/\" target=\"_blank\" rel=\"noopener\">UPM</a> (FI), Stora Enso (FI)", "flag": "out", "gics": "15105020"}]}]}, "openDepth": 1};
+  const board = document.getElementById('board'), cv = document.getElementById('canvas'), svg = cv.querySelector('svg');
+  const note = document.getElementById('note');
+  const ROW = 50, PADY = 34, PADX = 30, GAP = 70;
+  let nodes = [], active = null, slotCount = 0;
+  (function walk(n, depth, parent){ n.depth = depth; n.parent = parent; n.open = depth < (DATA.openDepth || 1); nodes.push(n);
+    (n.children||[]).forEach(c => walk(c, depth+1, n)); })(DATA.tree, 0, null);
+  nodes.forEach(n => {
+    const el = document.createElement('div'); n.el = el;
+    el.className = 'mnode d' + n.depth + (n.flag === 'out' ? ' out' : '');
+    el.innerHTML = n.name + (n.children ? '<span class="tog"></span>' : '');
+    el.addEventListener('click', e => {
+      if (e.target.classList.contains('tog')) { n.open = !n.open; layout(); return; }
+      if (n.children && !n.open) { n.open = true; layout(); }
+      show(n);
+    });
+    cv.appendChild(el);
+  });
+  function visible(n){ for (let p = n.parent; p; p = p.parent) if (!p.open) return false; return true; }
+  function layout(){
+    const colX = [], maxW = [];
+    nodes.forEach(n => { maxW[n.depth] = Math.max(maxW[n.depth]||0, n.el.offsetWidth); });
+    let x = PADX; maxW.forEach((w,i) => { colX[i] = x; x += w + GAP; });
+    let slot = 0;
+    (function place(n){
+      const kids = n.open && n.children ? n.children : [];
+      if (!kids.length) { n.y = PADY + slot * ROW + ROW/2; slot++; }
+      else { kids.forEach(place); n.y = (kids[0].y + kids[kids.length-1].y) / 2; }
+    })(DATA.tree);
+    nodes.forEach(n => {
+      if (!visible(n)) { const p = n.parent; n.y = p.y; n.x = colX[p.depth]; n.el.classList.add('hidden'); }
+      else { n.x = colX[n.depth]; n.el.classList.remove('hidden'); }
+      n.el.style.left = n.x + 'px'; n.el.style.top = n.y + 'px';
+      const t = n.el.querySelector('.tog'); if (t) t.textContent = n.open ? '−' : '+';
+    });
+    cv.style.width = Math.max(x - GAP + PADX + 20, board.clientWidth) + 'px';
+    slotCount = slot; cv.style.height = (PADY*2 + slot*ROW) + 'px';
+    const t0 = performance.now();
+    (function frame(){ draw(); if (performance.now() - t0 < 360) requestAnimationFrame(frame); else if (active) place(active); })();
+  }
+  function draw(){
+    const cr = cv.getBoundingClientRect(); let d = '';
+    nodes.forEach(n => { if (!n.parent || n.el.classList.contains('hidden')) return;
+      const a = n.parent.el.getBoundingClientRect(), b = n.el.getBoundingClientRect();
+      const x1 = a.right - cr.left, y1 = a.top + a.height/2 - cr.top, x2 = b.left - cr.left, y2 = b.top + b.height/2 - cr.top, m = (x1+x2)/2;
+      d += `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2} `; });
+    svg.innerHTML = '<path d="' + d + '"/>';
+  }
+  function show(n){
+    if (active) active.el.classList.remove('active');
+    active = n; n.el.classList.add('active');
+    let h = '<span class="close" title="Close">×</span><div class="nt">' + n.name + '</div>';
+    if (n.gics) h += '<div class="ng">' + n.gics + '</div>';
+    if (n.desc) h += '<div>' + n.desc + '</div>';
+    if (n.ex) h += '<div class="nx"><b>Examples:</b> ' + n.ex + '</div>';
+    if (n.flag === 'in') h += '<span class="pill in">In VB Europe Strategic universe</span>';
+    if (n.flag === 'out') h += '<span class="pill out">Outside the universe</span>';
+    if (n.flag === 'part') h += '<span class="pill in">Partly in the universe</span>';
+    note.innerHTML = h; note.classList.add('show');
+    note.querySelector('.close').onclick = e => { e.stopPropagation(); hide(); };
+    place(n);
+  }
+  function hide(){ note.classList.remove('show'); if (active) active.el.classList.remove('active'); active = null; cv.style.height = (PADY*2 + slotCount*ROW) + 'px'; }
+  function place(n){
+    const W = note.offsetWidth, H = note.offsetHeight, bw = cv.offsetWidth;
+    const nh = n.el.offsetHeight, nw = n.el.offsetWidth;
+    let left = n.x + nw + 16, top = n.y - 24;
+    if (left + W > bw - 8 || (n.children && n.open)) { left = Math.max(8, Math.min(n.x, bw - W - 8)); top = n.y + nh/2 + 10; }
+    top = Math.max(8, top);
+    const need = top + H + 16, base = PADY*2 + slotCount*ROW;
+    cv.style.height = Math.max(base, need) + 'px';
+    note.style.left = left + 'px'; note.style.top = top + 'px';
+  }
+  document.getElementById('expand').onclick = () => { nodes.forEach(n => n.open = true); layout(); };
+  document.getElementById('collapse').onclick = () => { hide(); nodes.forEach(n => n.open = n.depth === 0); layout(); };
+  cv.addEventListener('click', e => { if (e.target === cv || e.target === svg) hide(); });
+  window.addEventListener('resize', layout);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(layout);
+  layout();
+})();
+</script>
 </main>
 
 
