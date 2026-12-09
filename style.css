@@ -275,3 +275,14 @@ h3 {
 .map-btn { display: inline-block; margin: 4px 0 22px; font-size: 19px; color: var(--navy); border: 1.5px solid var(--navy); border-radius: 999px; padding: 4px 22px; text-decoration: none; transition: background .15s, color .15s; }
 .map-btn:hover { background: var(--navy); color: #fff; }
 .map-btn span { margin-left: 6px; }
+
+/* DARK MODE: one filter turns the light design into a dark one (white → near-black,
+   navy → light blue); pictures and embedded charts are turned back. */
+html[data-theme="dark"] { filter: invert(0.9) hue-rotate(180deg); background: #fff; }
+html[data-theme="dark"] img,
+html[data-theme="dark"] video,
+html[data-theme="dark"] iframe,
+html[data-theme="dark"] .no-invert { filter: invert(1) hue-rotate(180deg); }
+.theme-toggle { font-family: inherit; font-size: 20px; line-height: 1; color: var(--navy); background: none;
+  border: 1px solid var(--line); border-radius: 999px; width: 34px; height: 34px; cursor: pointer; align-self: center; }
+.theme-toggle:hover { border-color: var(--navy); }
