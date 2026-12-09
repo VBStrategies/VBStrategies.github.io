@@ -283,6 +283,7 @@ html[data-theme="dark"] img,
 html[data-theme="dark"] video,
 html[data-theme="dark"] iframe,
 html[data-theme="dark"] .no-invert { filter: invert(1) hue-rotate(180deg); }
-.theme-toggle { font-family: inherit; font-size: 20px; line-height: 1; color: var(--navy); background: none;
-  border: 1px solid var(--line); border-radius: 999px; width: 34px; height: 34px; cursor: pointer; align-self: center; }
-.theme-toggle:hover { border-color: var(--navy); }
+.theme-toggle { font-family: inherit; font-size: 22px; line-height: 1; color: var(--navy); background: none;
+  border: 0; padding: 0 2px; cursor: pointer; align-self: center; opacity: .75; transition: opacity .15s; }
+.theme-toggle:hover { opacity: 1; }
+.theme-toggle:focus-visible { outline: 1px solid var(--navy); outline-offset: 4px; border-radius: 4px; }
