@@ -6,7 +6,7 @@
   root.setAttribute('data-theme', theme);
   function label(btn) {
     var dark = root.getAttribute('data-theme') === 'dark';
-    btn.textContent = dark ? '☀' : '☾';
+    btn.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 1.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>';
     btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
     btn.setAttribute('aria-label', btn.title);
   }
