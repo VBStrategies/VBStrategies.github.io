@@ -299,6 +299,3 @@ html[data-theme="dark"] .no-invert { filter: invert(1) hue-rotate(180deg); }
 .source-list a { color: var(--navy); text-decoration: none; word-break: break-word; }
 .source-list a:hover { text-decoration: underline; }
 
-/* Dark mode: the benchmark chart keeps its light look (imperial blue on white) */
-html[data-theme="dark"] .chart-frame { filter: invert(1) hue-rotate(180deg); background: #fff; }
-html[data-theme="dark"] .chart-frame iframe, html[data-theme="dark"] .chart-frame img { filter: none; }
